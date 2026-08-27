@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vetri Tamizhagam — Makkal Sevai Super App (Prototype v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ---- palette lifted from prototype 1 ---- */
+  --canvas:#E5E9F0;          /* page behind the phone */
+  --app:#F6F7FA;             /* app background */
+  --card:#FFFFFF;
+  --ink:#1B2432;             /* headings */
+  --ink-2:#5A6473;           /* body */
+  --ink-3:#939CAC;           /* meta */
+  --line:#E8EBF1;
+
+  --maroon:#8E1B18;          /* primary action */
+  --maroon-d:#6E1210;
+  --rose:#EF3E56;            /* FAB / brand accent */
+  --navy:#1B2432;            /* dark feature cards */
+
+  --blue:#4F6EF7;   --blue-2:#3B5BE0;
+  --orange:#F5943B; --orange-2:#EE7C22;
+  --green:#4FC48A;  --green-2:#2FAE74;
+  --purple:#9B7BF0; --purple-2:#7C51E0;
+  --pink:#F16A8E;   --pink-2:#E14C74;
+  --teal:#3FB8C6;  --teal-2:#2596A6;
+
+  --ok:#1E9E63; --ok-bg:#E7F6EE;
+  --warn:#C97A05; --warn-bg:#FDF3E0;
+  --bad:#C22C3D; --bad-bg:#FDECEE;
+  --info:#2C5FCB; --info-bg:#EAF1FE;
+
+  --r-lg:26px; --r-md:20px; --r-sm:14px; --r-pill:999px;
+  --sh-1:0 1px 5px rgba(27,36,50,.04);
+  --sh-2:0 6px 18px rgba(27,36,50,.07);
+  --sh-3:0 24px 60px rgba(27,36,50,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--canvas);
+  font-family:'Poppins','Noto Sans Tamil',system-ui,sans-serif;
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:28px 20px;gap:28px;
+}
+:lang(ta),.ta{font-family:'Noto Sans Tamil','Poppins',sans-serif}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:inherit}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ================= phone shell ================= */
+.stage{display:flex;align-items:flex-start;gap:26px}
+.phone{
+  width:392px;height:812px;background:#111820;
+  border-radius:52px;padding:11px;box-shadow:var(--sh-3);
+  position:relative;flex:0 0 auto;
+}
+.screenwrap{
+  background:var(--app);border-radius:42px;height:100%;
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+}
+.statusbar{
+  height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;font-size:13px;font-weight:600;color:var(--ink);
+  background:var(--card);
+}
+.statusbar .sig{display:flex;gap:6px;align-items:center;opacity:.75}
+.viewport{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;padding-bottom:104px}
+
+/* ================= bottom tab bar ================= */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;height:82px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
+  border-radius:0 0 42px 42px;z-index:40;
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;color:var(--ink-3);font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.tab svg{width:22px;height:22px;stroke-width:1.7}
+.tab.on{color:var(--maroon)}
+.tab .ta{font-size:8.5px;letter-spacing:0;text-transform:none;opacity:.8}
+.fabslot{position:relative}
+.fab{
+  position:absolute;left:50%;top:-24px;transform:translateX(-50%);
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(150deg,var(--rose),#D82345);
+  box-shadow:0 10px 22px rgba(232,53,79,.42);
+  display:grid;place-items:center;color:#fff;
+}
+.fab svg{width:25px;height:25px;stroke-width:2}
+.fab:active{transform:translateX(-50%) scale(.94)}
+
+/* ================= generic blocks ================= */
+.pad{padding:0 22px}
+.hdr-dark{
+  background:linear-gradient(160deg,#232E3E 0%,#141B25 100%);
+  color:#fff;padding:26px 22px 30px;position:relative;overflow:hidden;
+}
+.hdr-dark::after{content:"";position:absolute;right:-50px;top:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(239,62,86,.18),transparent 68%)}
+.hdr-dark h1{font-size:25px;font-weight:600;margin:6px 0 2px;letter-spacing:-.4px}
+.hdr-dark .sub{font-size:12.5px;opacity:.66;font-weight:400}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ink-3)}
+.hdr-dark .eyebrow{color:rgba(255,255,255,.55)}
+.backlink{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--maroon)}
+.hdr-dark .backlink{color:rgba(255,255,255,.8)}
+.backlink svg{width:16px;height:16px;stroke-width:2}
+
+.sect{margin:26px 0 0}
+.sect-h{display:flex;align-items:flex-end;justify-content:space-between;margin:0 22px 12px}
+.sect-h h2{font-size:16px;font-weight:600;margin:0;letter-spacing:-.2px}
+.sect-h .link{font-size:12px;font-weight:600;color:var(--maroon)}
+.tiny{font-size:11px;color:var(--ink-3);font-weight:500}
+
+.card{background:var(--card);border-radius:var(--r-md);box-shadow:var(--sh-1);padding:16px 18px;border:1px solid rgba(232,235,241,.9)}
+.row{display:flex;align-items:center;gap:13px}
+.grow{flex:1;min-width:0}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
+.ico svg{width:21px;height:21px;stroke-width:1.8}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-ok{background:var(--ok-bg);color:var(--ok)}
+.t-warn{background:var(--warn-bg);color:var(--warn)}
+.t-bad{background:var(--bad-bg);color:var(--bad)}
+.t-info{background:var(--info-bg);color:var(--info)}
+.t-mute{background:#EFF1F5;color:#78818F}
+.t-maroon{background:#FBEBEA;color:var(--maroon)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:16px;border-radius:var(--r-pill);
+  background:linear-gradient(150deg,var(--maroon),var(--maroon-d));color:#fff;font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  box-shadow:0 8px 20px rgba(142,27,24,.26)}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{background:#C3C8D1;box-shadow:none;pointer-events:none}
+.btn svg{width:17px;height:17px;stroke-width:2}
+.btn-ghost{background:#fff;color:var(--maroon);border:1.5px solid #F0D9D8;box-shadow:none}
+.btn-dark{background:linear-gradient(150deg,#2A3648,#161D28);box-shadow:0 8px 20px rgba(27,36,50,.24)}
+.btn-sm{width:auto;padding:9px 18px;font-size:10.5px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 22px 4px;scrollbar-width:none}
+.chip{flex:0 0 auto;padding:9px 16px;border-radius:var(--r-pill);background:#fff;border:1px solid var(--line);
+  font-size:11.5px;font-weight:600;color:var(--ink-2);box-shadow:var(--sh-1)}
+.chip.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+
+.field{margin-bottom:16px}
+.field label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.field .lab{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.field .lab .ta{display:block;text-transform:none;letter-spacing:0;font-size:11px;font-weight:400;color:var(--ink-3);margin-top:2px}
+.field input,.field select,.field textarea{
+  width:100%;padding:14px 15px;border-radius:var(--r-sm);border:1.5px solid var(--line);
+  background:#FBFCFD;color:var(--ink);font-weight:500}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--maroon);background:#fff}
+.field.auto input,.field.auto select{background:#EFF5FE;border-color:#D3E3FB;color:#1E3E7B;font-weight:600}
+.autobadge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:var(--info);letter-spacing:.05em;text-transform:uppercase}
+.autobadge svg{width:11px;height:11px;stroke-width:2.4}
+.req{color:var(--bad)}
+
+.notice{display:flex;gap:11px;padding:14px 16px;border-radius:var(--r-sm);font-size:12.5px;line-height:1.55;margin:0 22px 16px}
+.notice svg{width:17px;height:17px;flex:0 0 auto;margin-top:2px;stroke-width:2}
+.n-info{background:#EAF1FE;color:#20437F}
+.n-ok{background:#E7F6EE;color:#146C46}
+.n-warn{background:#FDF3E0;color:#8A5504}
+.n-bad{background:#FDECEE;color:#98202F}
+
+.steps{display:flex;align-items:center;padding:22px 26px 6px;background:var(--card)}
+.step{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto}
+.step .bub{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#EFF1F5;color:var(--ink-3);font-size:13px;font-weight:700}
+.step .nm{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.step.on .bub{background:var(--maroon);color:#fff;box-shadow:0 6px 14px rgba(142,27,24,.3)}
+.step.on .nm{color:var(--maroon)}
+.step.done .bub{background:var(--ok);color:#fff}
+.step.done .nm{color:var(--ok)}
+.stepline{flex:1;height:2px;background:var(--line);margin:0 4px 22px}
+.stepline.fill{background:var(--ok)}
+
+.bar{height:6px;border-radius:var(--r-pill);background:#EEF0F4;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--maroon),#C0392F)}
+
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:9px;top:8px;bottom:14px;width:2px;background:var(--line)}
+.tl{position:relative;padding-bottom:20px}
+.tl::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--line)}
+.tl.done::before{background:var(--ok);border-color:var(--ok)}
+.tl.now::before{background:var(--maroon);border-color:var(--maroon);box-shadow:0 0 0 4px rgba(142,27,24,.14)}
+.tl h4{margin:0 0 3px;font-size:13.5px;font-weight:600}
+.tl p{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+.screen{display:none;animation:fade .26s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- home specifics ---- */
+.greet{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.greet h1{font-size:22px;margin:5px 0 0;font-weight:600;letter-spacing:-.3px;line-height:1.25}
+.can{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font-size:10.5px;font-weight:600;letter-spacing:.06em;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:5px 11px;border-radius:var(--r-pill);color:rgba(255,255,255,.9)}
+.bell{width:44px;height:44px;border-radius:15px;background:rgba(255,255,255,.13);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.bell svg{width:20px;height:20px;stroke:#fff;stroke-width:1.8}
+.bell i{position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--rose);border:1.5px solid #232E3E}
+
+.carousel{display:flex;gap:14px;overflow-x:auto;padding:0 22px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.promo{flex:0 0 84%;scroll-snap-align:center;border-radius:var(--r-lg);padding:20px;color:#fff;min-height:172px;
+  display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sh-2);position:relative;overflow:hidden}
+.promo::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.20),transparent 60%)}
+.promo .kind{align-self:flex-start;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.22);padding:5px 11px;border-radius:var(--r-pill);position:relative;z-index:1}
+.promo h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.2px;position:relative;z-index:1}
+.promo p{margin:0;font-size:12.5px;line-height:1.5;opacity:.88;position:relative;z-index:1}
+.p-red{background:linear-gradient(150deg,#B02A23,#7E1512)}
+.p-navy{background:linear-gradient(150deg,#2B3A50,#141B25)}
+.p-amber{background:linear-gradient(150deg,#F0993C,#DE7118)}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 22px}
+.duo>button{text-align:left;border-radius:var(--r-md);padding:17px;box-shadow:var(--sh-1)}
+.duo .a{background:linear-gradient(155deg,#2C3A4F,#161E29);color:#fff}
+.duo .b{background:#fff;border:1px solid var(--line)}
+.duo svg{width:22px;height:22px;stroke-width:1.8;margin-bottom:30px;display:block}
+.duo strong{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.duo span{font-size:11px;opacity:.7;display:block;margin-top:3px}
+
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 22px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:8px}
+.quick .sq{width:100%;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;box-shadow:var(--sh-1)}
+.quick .sq svg{width:22px;height:22px;stroke:#fff;stroke-width:1.9}
+.quick .nm{font-size:11px;font-weight:600;text-align:center;line-height:1.25}
+.quick .nm em{display:block;font-style:normal;font-size:10px;color:var(--ink-3);font-weight:400}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 22px}
+.tile{border-radius:var(--r-lg);padding:18px;min-height:158px;color:#fff;text-align:left;
+  display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sh-2);position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px);background-size:13px 13px;opacity:.28}
+.tile .bx{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;position:relative;z-index:1}
+.tile .bx svg{width:22px;height:22px;stroke:#fff;stroke-width:1.9}
+.tile h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.28;position:relative;z-index:1}
+.tile em{font-style:normal;font-size:11px;opacity:.82;display:block;margin-top:4px;font-weight:400}
+.tile .cnt{font-size:11px;opacity:.8;margin-top:7px;position:relative;z-index:1}
+.g-blue{background:linear-gradient(155deg,var(--blue),var(--blue-2))}
+.g-orange{background:linear-gradient(155deg,var(--orange),var(--orange-2))}
+.g-green{background:linear-gradient(155deg,var(--green),var(--green-2))}
+.g-purple{background:linear-gradient(155deg,var(--purple),var(--purple-2))}
+.g-pink{background:linear-gradient(155deg,var(--pink),var(--pink-2))}
+.g-teal{background:linear-gradient(155deg,var(--teal),var(--teal-2))}
+
+.list{display:flex;flex-direction:column;gap:12px;padding:0 22px}
+.appcard{background:#fff;border-radius:var(--r-md);padding:16px 18px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9);text-align:left;width:100%}
+.appcard h4{margin:0;font-size:14.5px;font-weight:600}
+.appcard .meta{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.appcard .hold{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);margin-top:11px;font-weight:500}
+.appcard .hold svg{width:13px;height:13px;stroke-width:2;color:var(--maroon)}
+
+.agentcard{background:#fff;border-radius:var(--r-md);padding:17px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9);position:relative;overflow:hidden}
+.agentcard .rowtop{display:flex;gap:12px;align-items:flex-start}
+.agentcard .aico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+.agentcard h4{margin:0;font-size:13.5px;font-weight:600;line-height:1.35}
+.agentcard .tam{font-size:11px;color:var(--ink-3);margin-top:2px}
+.agentcard p{margin:11px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.agentcard .foot{display:flex;align-items:center;justify-content:space-between;margin-top:13px}
+.agentcard .foot .link{font-size:12px;font-weight:600;color:var(--maroon)}
+
+.docrow{background:#fff;border-radius:var(--r-md);padding:15px 17px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9)}
+.unlocks{background:#F5F7FA;border-radius:12px;padding:10px 12px;font-size:11.5px;color:var(--ink-2);line-height:1.5;margin-top:12px;display:flex;gap:8px}
+.unlocks svg{width:14px;height:14px;stroke-width:2;color:var(--ok);flex:0 0 auto;margin-top:2px}
+.docacts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:13px;padding-top:11px}
+.docacts button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.docacts button+button{border-left:1px solid var(--line)}
+.docacts svg{width:15px;height:15px;stroke-width:1.9}
+
+.idcard{margin:0 22px;border-radius:var(--r-lg);padding:22px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#A62620,#6E1210);box-shadow:var(--sh-2);min-height:186px;display:flex;flex-direction:column;justify-content:space-between}
+.idcard .shield{position:absolute;right:-14px;bottom:-24px;width:168px;height:168px;opacity:.13}
+.idcard .shield svg{width:100%;height:100%;stroke:#fff;stroke-width:1}
+.idcard .lbl{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.72}
+.idcard .nm{font-size:20px;font-weight:600;margin-top:5px;letter-spacing:-.2px}
+.idcard .grid2{display:flex;gap:26px;position:relative;z-index:1}
+.idcard .val{font-size:12.5px;font-weight:600;margin-top:3px;letter-spacing:.02em}
+.idcard .qr{position:absolute;right:20px;bottom:20px;width:52px;height:52px;border-radius:11px;background:#fff;display:grid;place-items:center}
+.idcard .qr svg{width:34px;height:34px;stroke:#1B2432;stroke-width:1.6}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding:0 22px}
+.stat{background:#fff;border-radius:var(--r-md);padding:15px 10px;text-align:center;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9)}
+.stat b{display:block;font-size:23px;font-weight:600;letter-spacing:-.5px}
+.stat span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+.setrow{display:flex;align-items:center;gap:13px;padding:15px 18px;background:#fff;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.setrow:first-child{border-radius:var(--r-md) var(--r-md) 0 0}
+.setrow:last-child{border-radius:0 0 var(--r-md) var(--r-md);border-bottom:0}
+.setrow h4{margin:0;font-size:13.5px;font-weight:600}
+.setrow p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+.setrow .arw{width:16px;height:16px;stroke:var(--ink-3);stroke-width:2}
+.setgroup{margin:0 22px;border-radius:var(--r-md);overflow:hidden;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9)}
+
+.pill-toggle{display:inline-flex;background:#EFF1F5;border-radius:var(--r-pill);padding:3px}
+.pill-toggle button{padding:7px 16px;border-radius:var(--r-pill);font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.pill-toggle button.on{background:#fff;color:var(--maroon);box-shadow:var(--sh-1)}
+
+.deptrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.deptrow:last-child{border-bottom:0}
+.deptrow .nmw{flex:1;min-width:0}
+.deptrow h5{margin:0;font-size:12.5px;font-weight:600}
+.deptrow p{margin:2px 0 0;font-size:10.5px;color:var(--ink-3)}
+
+.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink-3);font-weight:500}
+.kv b{font-weight:600;text-align:right}
+
+.uploadbox{margin:0 22px;border:2px dashed #D6DCE6;border-radius:var(--r-md);padding:26px 18px;text-align:center;background:#FBFCFD}
+.uploadbox .cl{width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:var(--sh-1);display:grid;place-items:center;margin:0 auto 12px}
+.uploadbox .cl svg{width:24px;height:24px;stroke:var(--maroon);stroke-width:1.8}
+.uploadbox h4{margin:0;font-size:14px;font-weight:600}
+.uploadbox p{margin:4px 0 0;font-size:11.5px;color:var(--ink-3)}
+.uploadbox.ok{border-color:#B6E3CA;background:#F2FBF6;border-style:solid}
+
+.lifebtn{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border-radius:var(--r-md);padding:15px 17px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9);text-align:left}
+.lifebtn .em{font-size:22px;width:42px;height:42px;border-radius:13px;background:#F5F7FA;display:grid;place-items:center;flex:0 0 auto}
+.lifebtn h4{margin:0;font-size:14px;font-weight:600}
+.lifebtn p{margin:2px 0 0;font-size:11px;color:var(--ink-3)}
+.lifebtn .arw{width:16px;height:16px;stroke:var(--ink-3);stroke-width:2}
+
+.chipset{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.mini{font-size:10.5px;font-weight:600;padding:6px 11px;border-radius:var(--r-pill)}
+.mini.auto{background:#EAF1FE;color:#20437F}
+.mini.you{background:#F1F3F7;color:#6B7483}
+
+
+.searchbox{margin:0 22px;display:flex;align-items:center;gap:11px;background:#fff;border-radius:var(--r-md);padding:14px 17px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9)}
+.searchbox svg{width:19px;height:19px;stroke:var(--ink-3);stroke-width:2}
+.searchbox input{border:0;background:none;flex:1;padding:0;font-size:14px;font-weight:500}
+.searchbox input:focus{outline:none}
+
+.srow{display:flex;align-items:center;gap:13px;width:100%;background:#fff;border-radius:var(--r-md);padding:15px 17px;box-shadow:var(--sh-1);border:1px solid rgba(232,235,241,.9);text-align:left}
+.srow h4{margin:0;font-size:14px;font-weight:600}
+.srow .tam{font-size:11px;color:var(--ink-3);margin-top:2px}
+.srow .sub{font-size:11px;color:var(--ink-3);margin-top:4px}
+.srow .arw{width:16px;height:16px;stroke:var(--ink-3);stroke-width:2;flex:0 0 auto}
+
+.voicebar{display:flex;align-items:center;gap:12px;margin:0 22px;background:linear-gradient(150deg,#2C3A4F,#161E29);color:#fff;border-radius:var(--r-md);padding:15px 17px;box-shadow:var(--sh-2)}
+.voicebar .mic{width:42px;height:42px;border-radius:50%;background:rgba(239,62,86,.9);display:grid;place-items:center;flex:0 0 auto}
+.voicebar .mic svg{width:20px;height:20px;stroke:#fff;stroke-width:2}
+.voicebar h4{margin:0;font-size:13.5px;font-weight:600}
+.voicebar p{margin:2px 0 0;font-size:11px;opacity:.7}
+
+.toast{position:absolute;left:18px;right:18px;bottom:96px;background:#161E29;color:#fff;border-radius:var(--r-sm);
+  padding:14px 16px;font-size:12.5px;box-shadow:var(--sh-2);z-index:60;display:flex;gap:10px;align-items:flex-start;
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:.28s}
+.toast.on{opacity:1;transform:none}
+.toast svg{width:17px;height:17px;stroke-width:2.2;color:#5BD69A;flex:0 0 auto;margin-top:1px}
+
+/* ================= login / auth ================= */
+.loginwrap{padding:60px 26px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:100%}
+.loginmark{width:80px;height:80px;border-radius:26px;background:linear-gradient(150deg,var(--maroon),var(--maroon-d));display:grid;place-items:center;box-shadow:0 14px 28px rgba(142,27,24,.26);margin-bottom:20px}
+.loginmark svg{width:36px;height:36px;stroke:#fff;stroke-width:1.6}
+.logintitle{font-size:21px;font-weight:600;margin:0;letter-spacing:-.3px;color:var(--ink)}
+.loginsub{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--maroon);margin-top:6px}
+.logindesc{font-size:12.5px;line-height:1.65;color:var(--ink-3);margin:14px 0 30px;max-width:270px}
+.loginwrap .field{width:100%;text-align:left;margin-bottom:14px}
+.phonefield{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:0 15px;background:#FBFCFD}
+.phonefield .cc{font-weight:600;color:var(--ink-2);font-size:14px;flex:0 0 auto}
+.phonefield input{border:0!important;background:none!important;padding:14px 0!important}
+.checkrow{display:flex;align-items:flex-start;gap:10px;text-align:left;font-size:11.5px;line-height:1.55;color:var(--ink-2);margin:4px 0 24px}
+.checkrow input{margin-top:2px;width:16px;height:16px;accent-color:var(--maroon);flex:0 0 auto}
+.loginfoot{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:20px}
+.otpicon{width:60px;height:60px;border-radius:50%;background:var(--bad-bg);display:grid;place-items:center;margin-bottom:18px}
+.otpicon svg{width:24px;height:24px;stroke:var(--maroon);stroke-width:1.8}
+.otprow{display:flex;gap:9px;margin:24px 0 18px}
+.otpbox{width:36px;height:46px;border-radius:12px;border:1.5px solid var(--line);text-align:center;font-size:18px;font-weight:600;background:#FBFCFD;color:var(--ink)}
+.otpbox:focus{outline:none;border-color:var(--maroon);background:#fff}
+.demotag{font-size:10.5px;font-weight:600;color:var(--info);background:var(--info-bg);padding:8px 14px;border-radius:var(--r-pill);margin-bottom:26px}
+.linkbtn{margin-top:16px;font-size:11.5px;font-weight:600;color:var(--maroon)}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone">
+  <div class="screenwrap">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor"><path d="M1 11h1M4 8.5h1M7 6h1M10 3.5h1M13 1h1" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <svg width="20" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="18" height="12" rx="2"/><path d="M22 11v2"/></svg>
+      </span>
+    </div>
+    <div class="viewport" id="vp"></div>
+    <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg><span id="toastmsg"></span></div>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+</div>
+</div>
+<script>
+/* ============================================================
+   Vetri Tamizhagam - Makkal Sevai Super App (prototype v3)
+   Visual language: prototype 1. Intelligence layer: prototype 2.
+   Requirements traced to the TNeGA RFP (A.5, A.7, A.19, A.24, G.3).
+   ============================================================ */
+const S = {
+  lang:'en', screen:'login', stack:[], tab:'home', authed:false, authName:'', authMobile:'',
+  filter:{apps:'all', act:'all', svc:'all'},
+  form:{step:1, docState:'idle', attempts:0, values:{}},
+  grievance:{step:1, target:null}
+};
+const L = (en, ta) => S.lang === 'en' ? en : (ta || en);
+
+const svg = (p, sw) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||1.8}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  home: svg('<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/>'),
+  file: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 14h6M9 18h4"/>'),
+  grid: svg('<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>', 2),
+  wallet: svg('<rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/>'),
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
+  users: svg('<circle cx="9" cy="8" r="3.4"/><path d="M2 21c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/><path d="M17 7.5a3.2 3.2 0 0 1 0 6M18.5 21c0-2.4-.7-4-2-5"/>'),
+  bell: svg('<path d="M18 8a6 6 0 1 0-12 0c0 6-3 7-3 7h18s-3-1-3-7"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
+  bolt: svg('<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>', 2),
+  chat: svg('<path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/>'),
+  chart: svg('<path d="M7 16v-5M12 16V7M17 16v-8"/>', 2.2),
+  pie: svg('<path d="M21 15.5A9 9 0 1 1 8.5 3v9h12.5z"/>'),
+  truck: svg('<rect x="1" y="7" width="12" height="9" rx="1.6"/><path d="M13 10h4l4 4v2h-8z"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/>'),
+  leaf: svg('<path d="M5 21c0-9 6-14 15-15 0 10-5 15-13 15"/><path d="M5 21c2-5 5-8 9-10"/>'),
+  heart: svg('<path d="M20.5 6.5a5 5 0 0 0-8.5-2 5 5 0 0 0-8.5 2c0 5 8.5 11 8.5 11s8.5-6 8.5-11z"/><path d="M8 11h2l1.5 2 1.5-4 1 2h2"/>'),
+  brief: svg('<rect x="2" y="7" width="20" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M2 12h20"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>', 2),
+  chev: svg('<path d="m9 5 7 7-7 7"/>', 2),
+  arrowl: svg('<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>', 2),
+  arrowr: svg('<path d="M5 12h14m0 0-6-6m6 6-6 6"/>', 2),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 2.4),
+  dl: svg('<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/>', 2),
+  eye: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.8"/>'),
+  share: svg('<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.7 7.4-4.4M8.3 13.3l7.4 4.4"/>'),
+  renew: svg('<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>', 2),
+  cloud: svg('<path d="M12 15V5m0 0 4 4m-4-4-4 4"/><path d="M20 17.6A4.5 4.5 0 0 0 17.5 9h-1A6.5 6.5 0 1 0 5 16"/>'),
+  mic: svg('<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>'),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.5 2"/>'),
+  alert: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/>', 2),
+  shield: svg('<path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+  qr: svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/>'),
+  bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.8V15h7v-1.2A6 6 0 0 0 12 3z"/>'),
+  mega: svg('<path d="M3 11v3l14 5V6z"/><path d="M17 9.5a3 3 0 0 1 0 6M6 14v4a2 2 0 0 0 4 0v-2.6"/>'),
+  build: svg('<rect x="3" y="8" width="8" height="13" rx="1.4"/><rect x="13" y="3" width="8" height="18" rx="1.4"/><path d="M6 12h2M6 16h2M16 7h2M16 11h2M16 15h2"/>'),
+  pin: svg('<path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>'),
+  phone: svg('<path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 2 6a2 2 0 0 1 2-2z"/>'),
+  globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18-3-3.2-3-14.8 0-18z"/>'),
+  edit: svg('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14 6 4 4"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>', 2.2),
+  camera: svg('<path d="M3 8h3l1.5-2h9L18 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),
+  thumbup: svg('<path d="M7 21V10l4-7 1.4.7A2 2 0 0 1 13.5 6l-.7 4H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7z"/><path d="M3 21h4V10H3z"/>'),
+  star: svg('<path d="m12 3 2.8 5.8 6.2.8-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.8z"/>'),
+  lock: svg('<rect x="4" y="10" width="16" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>'),
+  ration: svg('<path d="M4 8h16l-1.4 12H5.4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+  car: svg('<path d="M5 15h14M6 15l1.4-5A2 2 0 0 1 9.3 8.6h5.4a2 2 0 0 1 1.9 1.4L18 15"/><rect x="3" y="15" width="18" height="4" rx="1.4"/><path d="M7 19v1M17 19v1"/>')
+};
+
+const ME = {
+  name:'A.S.TharunVarshan', nameTa:'ஏ.எஸ்.தருண் வர்ஷன்', can:'TN-CAN-4471-8892',
+  dob:'1998-03-15', aadhaar:'XXXX-XXXX-4521',
+  address:'12, Anna Salai, Saidapet, Chennai - 600015',
+  district:'Chennai', taluk:'Mambalam', ration:'TN-RC-2019-448821',
+  community:'BC', father:'Suresh Kumar', mother:'Lakshmi Suresh', years:'12'
+};
+const FAMILY = [
+  {id:'me', ini:'AT', name:'A.S.TharunVarshan', nameTa:'ஏ.எஸ்.தருண் வர்ஷன்', rel:'Self', relTa:'நான்', line:'Young adult · Age 28', docs:6, apps:3},
+  {id:'f', ini:'SK', name:'Suresh Kumar', nameTa:'சுரேஷ் குமார்', rel:'Father', relTa:'தந்தை', line:'Senior citizen · Age 58', docs:7, apps:1,
+   flag:{en:'Old-age pension: qualifies from next month, nothing to file', ta:'முதியோர் ஓய்வூதியம்: அடுத்த மாதம் தகுதி, விண்ணப்பம் தேவையில்லை'}},
+  {id:'m', ini:'LS', name:'Lakshmi Suresh', nameTa:'லக்ஷ்மி சுரேஷ்', rel:'Mother', relTa:'தாய்', line:'Senior · Age 54', docs:5, apps:0},
+  {id:'s', ini:'DV', name:'Divya Varshan', nameTa:'திவ்யா வர்ஷன்', rel:'Sister', relTa:'சகோதரி', line:'Student · Age 17', docs:4, apps:1,
+   flag:{en:'Pudhumai Penn: applications open 1 September', ta:'புதுமைப் பெண்: செப்டம்பர் 1 முதல் விண்ணப்பம்'}}
+];
+const CATS = [
+  {id:'rev', en:'Revenue & Identity', ta:'வருவாய் & அடையாளம்', sub:{en:'Community, nativity, income, legal heir',ta:'சாதி, பிறப்பிடம், வருமானம், வாரிசு'}, n:12, g:'g-blue', ic:'chart'},
+  {id:'civ', en:'Civil Supplies', ta:'குடிமைப் பொருள் வழங்கல்', sub:{en:'Smart ration card, add a member',ta:'ஸ்மார்ட் குடும்ப அட்டை, உறுப்பினர்'}, n:8, g:'g-orange', ic:'pie'},
+  {id:'tra', en:'Transport & RTO', ta:'போக்குவரத்து & RTO', sub:{en:'Licence, RC, fines, permits',ta:'உரிமம், RC, அபராதம், அனுமதி'}, n:15, g:'g-green', ic:'truck'},
+  {id:'agr', en:'Agriculture & Land', ta:'வேளாண்மை & நிலம்', sub:{en:'Patta, chitta, crop insurance',ta:'பட்டா, சிட்டா, பயிர் காப்பீடு'}, n:9, g:'g-purple', ic:'leaf'},
+  {id:'hea', en:'Health & Welfare', ta:'சுகாதாரம் & நலன்', sub:{en:'CM insurance, pensions, stipends',ta:'முதல்வர் காப்பீடு, ஓய்வூதியம்'}, n:11, g:'g-pink', ic:'heart'},
+  {id:'biz', en:'Jobs & Business', ta:'வேலை & தொழில்', sub:{en:'Single window, trade licence, Startup TN',ta:'ஒற்றைச் சாளரம், வணிக உரிமம்'}, n:14, g:'g-teal', ic:'brief'}
+];
+const SERVICES = {
+  rev:[
+    {id:'community', en:'Community Certificate', ta:'சாதிச் சான்றிதழ்', note:{en:'From your parents\u2019 records',ta:'பெற்றோர் பதிவேட்டில் இருந்து'}, state:'ready', tier:'State', sla:'15 days'},
+    {id:'nativity', en:'Nativity Certificate', ta:'பிறப்பிடச் சான்றிதழ்', note:{en:'Proof of residence',ta:'வதிவிடச் சான்று'}, state:'apply', tier:'State', sla:'15 days'},
+    {id:'income', en:'Income Certificate', ta:'வருமானச் சான்றிதழ்', note:{en:'Welfare and fee-concession eligibility',ta:'நலத்திட்ட, கட்டணச் சலுகைத் தகுதி'}, state:'action', tier:'State', sla:'10 days'},
+    {id:'obc', en:'OBC / EWS Certificate', ta:'OBC / EWS சான்றிதழ்', note:{en:'For Central Government posts',ta:'மத்திய அரசு பணிகளுக்கு'}, state:'apply', tier:'Central', sla:'21 days'},
+    {id:'heir', en:'Legal Heir Certificate', ta:'வாரிசுச் சான்றிதழ்', note:{en:'After a death in the family',ta:'குடும்பத்தில் இறப்புக்குப் பிறகு'}, state:'apply', tier:'State', sla:'30 days'},
+    {id:'birth', en:'Birth Certificate', ta:'பிறப்புச் சான்றிதழ்', note:{en:'Register a new birth',ta:'புதிய பிறப்பைப் பதிவு செய்ய'}, state:'apply', tier:'Local body', sla:'7 days'},
+    {id:'marriage', en:'Marriage Certificate', ta:'திருமணச் சான்றிதழ்', note:{en:'Legal proof of marriage',ta:'திருமணச் சட்டச் சான்று'}, state:'apply', tier:'State', sla:'21 days'}
+  ],
+  civ:[
+    {id:'ration', en:'Smart Ration Card', ta:'ஸ்மார்ட் குடும்ப அட்டை', note:{en:'Digital copy, synced',ta:'மின்னகல், ஒத்திசைக்கப்பட்டது'}, state:'ready', tier:'State', sla:'-'},
+    {id:'addmem', en:'Add a family member', ta:'குடும்ப உறுப்பினர் சேர்க்க', note:{en:'Newborn or marriage',ta:'குழந்தை அல்லது திருமணம்'}, state:'apply', tier:'State', sla:'15 days'},
+    {id:'addr', en:'Change the card address', ta:'அட்டை முகவரி மாற்றம்', note:{en:'When you move home',ta:'இடம் மாறும்போது'}, state:'apply', tier:'State', sla:'15 days'}
+  ],
+  tra:[
+    {id:'dl', en:'Driving Licence renewal', ta:'ஓட்டுநர் உரிம புதுப்பித்தல்', note:{en:'Yours expires 20 Nov 2026',ta:'நவ 20, 2026 அன்று காலாவதி'}, state:'ready', tier:'State', sla:'7 days'},
+    {id:'rc', en:'Vehicle RC transfer', ta:'வாகன RC மாற்றம்', note:{en:'Change of ownership',ta:'உரிமை மாற்றம்'}, state:'apply', tier:'State', sla:'21 days'},
+    {id:'fine', en:'Pay a traffic fine', ta:'போக்குவரத்து அபராதம்', note:{en:'Nothing pending on your vehicle',ta:'உங்கள் வாகனத்தில் நிலுவை இல்லை'}, state:'clear', tier:'State', sla:'instant'}
+  ],
+  agr:[
+    {id:'patta', en:'Patta / Chitta', ta:'பட்டா / சிட்டா', note:{en:'Land ownership record',ta:'நில உரிமைப் பதிவு'}, state:'apply', tier:'State', sla:'30 days'},
+    {id:'kisan', en:'PM KISAN enrolment', ta:'PM KISAN பதிவு', note:{en:'Income support for farmers',ta:'விவசாயிகளுக்கு வருவாய் ஆதரவு'}, state:'pending', tier:'Central', sla:'45 days'}
+  ],
+  hea:[
+    {id:'cmchis', en:'CM Health Insurance', ta:'முதல்வர் மருத்துவக் காப்பீடு', note:{en:'Household cover, already active',ta:'குடும்பக் காப்பீடு, ஏற்கனவே செயலில்'}, state:'ready', tier:'State', sla:'-'},
+    {id:'oap', en:'Old-age pension', ta:'முதியோர் ஓய்வூதியம்', note:{en:'Your father qualifies next month',ta:'தந்தை அடுத்த மாதம் தகுதி'}, state:'apply', tier:'State', sla:'30 days'}
+  ],
+  biz:[
+    {id:'window', en:'Petroleum outlet NOC', ta:'பெட்ரோலிய நிலைய NOC', note:{en:'Six departments, one window',ta:'ஆறு துறைகள், ஒற்றைச் சாளரம்'}, state:'progress', tier:'Multi-dept', sla:'45 days'},
+    {id:'trade', en:'Trade licence', ta:'வணிக உரிமம்', note:{en:'Local body clearance',ta:'உள்ளாட்சி அனுமதி'}, state:'apply', tier:'Local body', sla:'30 days'},
+    {id:'startup', en:'Startup TN registration', ta:'ஸ்டார்ட்அப் TN பதிவு', note:{en:'Guidance TN single window',ta:'கைடன்ஸ் TN ஒற்றைச் சாளரம்'}, state:'apply', tier:'State', sla:'21 days'}
+  ]
+};
+const findService = id => { for (const c in SERVICES){ const s = SERVICES[c].find(x=>x.id===id); if(s) return Object.assign({}, s, {cat:c}); } return null; };
+
+/* ---------- forms: what the State already knows vs what you type ---------- */
+const FORMS = {
+  nativity:{auto:[
+      ['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],['Date of birth','பிறந்த தேதி',ME.dob,'Aadhaar'],
+      ['Aadhaar number','ஆதார் எண்',ME.aadhaar,'UIDAI'],['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],
+      ['District','மாவட்டம்',ME.district,'Ration card'],['Taluk','வட்டம்',ME.taluk,'Ration card'],
+      ['Years of residence','வதிவிட ஆண்டுகள்',ME.years+' years','Electoral roll']],
+    you:[['Purpose','நோக்கம்','select',['Education (admission)','Government employment','Competitive exams','Passport','Other']]],
+    docs:[['Ration card','குடும்ப அட்டை','Front and back']], fee:'60'},
+  income:{auto:[
+      ['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],['Father or guardian','தந்தை / பாதுகாவலர்',ME.father,'Family database'],
+      ['Aadhaar number','ஆதார் எண்',ME.aadhaar,'UIDAI'],['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],
+      ['Ration card number','குடும்ப அட்டை எண்',ME.ration,'Civil Supplies'],
+      ['Family members','குடும்ப உறுப்பினர்கள்','4','State Family Database']],
+    you:[['Annual family income','ஆண்டு குடும்ப வருமானம்','text','For example 240000'],
+         ['Purpose','நோக்கம்','select',['College fee concession','Scholarship','Welfare scheme','Other']]],
+    docs:[['Latest salary slip','சமீபத்திய சம்பள சீட்டு','JPG or PDF']], fee:'60'},
+  community:{auto:[
+      ['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],['Father','தந்தை',ME.father,'Family database'],
+      ['Mother','தாய்',ME.mother,'Family database'],['Community','சமூகம்',ME.community,'Previous certificate'],
+      ['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],['District','மாவட்டம்',ME.district,'Ration card']],
+    you:[['Purpose','நோக்கம்','select',['Education (admission)','Government employment','Competitive exams','Other']]],
+    docs:[], fee:'60'},
+  birth:{auto:[
+      ['Father\u2019s name','தந்தை பெயர்',ME.name,'Aadhaar'],['Father\u2019s Aadhaar','தந்தை ஆதார்',ME.aadhaar,'UIDAI'],
+      ['Mother\u2019s name','தாய் பெயர்','Priya Arun','Family database'],['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],
+      ['District','மாவட்டம்',ME.district,'Ration card'],['Ration card number','குடும்ப அட்டை எண்',ME.ration,'Civil Supplies']],
+    you:[['Child\u2019s full name','குழந்தையின் முழுப் பெயர்','text','As it should read on the certificate'],
+         ['Date of birth','பிறந்த தேதி','text','DD / MM / YYYY'],['Time of birth','பிறந்த நேரம்','text','For example 12:30 PM'],
+         ['Place of birth','பிறந்த இடம்','text','Hospital or nursing home'],
+         ['Type of birth','பிறப்பு வகை','select',['Single','Twin','Triplet']]],
+    docs:[['Hospital discharge summary','மருத்துவமனை வெளியேற்றுச் சீட்டு','JPG or PDF']], fee:'0'},
+  marriage:{auto:[
+      ['Your full name','உங்கள் முழுப் பெயர்',ME.name,'Aadhaar'],['Your date of birth','உங்கள் பிறந்த தேதி',ME.dob,'Aadhaar'],
+      ['Your Aadhaar','உங்கள் ஆதார்',ME.aadhaar,'UIDAI'],['Father','தந்தை',ME.father,'Family database'],
+      ['Mother','தாய்',ME.mother,'Family database'],['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],
+      ['Community certificate','சாதிச் சான்றிதழ்','TN/CC/2022/CH/009871','Your vault']],
+    you:[['Date of marriage','திருமண தேதி','text','DD / MM / YYYY'],['Place of marriage','திருமண இடம்','text','Venue and town'],
+         ['Spouse\u2019s full name','இணையர் முழுப் பெயர்','text','Exactly as on Aadhaar'],
+         ['Spouse\u2019s Aadhaar','இணையர் ஆதார்','text','XXXX-XXXX-XXXX'],
+         ['Witness 1 name','சாட்சி 1 பெயர்','text','Full name'],['Witness 2 name','சாட்சி 2 பெயர்','text','Full name']],
+    docs:[['Wedding invitation or photograph','திருமண அழைப்பிதழ் / புகைப்படம்','JPG or PDF']], fee:'100'},
+  heir:{auto:[['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],['Relationship to the deceased','இறந்தவருடன் உறவு','Son','Family database'],
+      ['Permanent address','நிலையான முகவரி',ME.address,'Ration card'],['Family members','குடும்ப உறுப்பினர்கள்','4','State Family Database']],
+    you:[['Name of the deceased','இறந்தவர் பெயர்','text','Full name'],['Date of death','இறப்பு தேதி','text','DD / MM / YYYY']],
+    docs:[['Death certificate','இறப்புச் சான்றிதழ்','JPG or PDF']], fee:'60'},
+  patta:{auto:[['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],['Aadhaar number','ஆதார் எண்',ME.aadhaar,'UIDAI'],
+      ['District','மாவட்டம்',ME.district,'Ration card'],['Taluk','வட்டம்',ME.taluk,'Ration card']],
+    you:[['Survey number','புல எண்','text','For example 118/2B'],['Village','கிராமம்','text','Revenue village name']],
+    docs:[['Sale deed or previous patta','கிரயப் பத்திரம் / பழைய பட்டா','JPG or PDF']], fee:'100'},
+  addmem:{auto:[['Card number','அட்டை எண்',ME.ration,'Civil Supplies'],['Head of family','குடும்பத் தலைவர்',ME.father,'Family database'],
+      ['Address','முகவரி',ME.address,'Ration card']],
+    you:[['Name of the new member','புதிய உறுப்பினர் பெயர்','text','Full name'],
+         ['Relationship','உறவு','select',['Spouse','Son','Daughter','Parent']]],
+    docs:[['Birth or marriage certificate','பிறப்பு / திருமணச் சான்றிதழ்','JPG or PDF']], fee:'0'},
+  addr:{auto:[['Card number','அட்டை எண்',ME.ration,'Civil Supplies'],['Members on the card','அட்டையில் உறுப்பினர்கள்','4','Family database'],
+      ['Current address','தற்போதைய முகவரி',ME.address,'Ration card']],
+    you:[['New address','புதிய முகவரி','text','Door number, street, area, pincode']],
+    docs:[['Proof of the new address','புதிய முகவரிச் சான்று','Rental agreement, EB bill or tax receipt']], fee:'0'}
+};
+const defaultForm = id => FORMS[id] || {auto:[['Applicant name','விண்ணப்பதாரர் பெயர்',ME.name,'Aadhaar'],
+  ['Aadhaar number','ஆதார் எண்',ME.aadhaar,'UIDAI'],['Permanent address','நிலையான முகவரி',ME.address,'Ration card']],
+  you:[['Purpose','நோக்கம்','select',['Personal','Official','Other']]], docs:[['Supporting document','ஆதரவு ஆவணம்','JPG or PDF']], fee:'60'};
+
+/* ---------- applications ---------- */
+const APPS = [
+  {id:'TN-2025-IC-1124', svc:'income', en:'Income Certificate', ta:'வருமானச் சான்றிதழ்', status:'returned',
+   applied:'02 Aug 2026', holder:{en:'Returned to you - one field to correct',ta:'உங்களுக்குத் திரும்பியது - ஒரு புலம் திருத்த'}, pct:60, ch:'e-Sevai centre',
+   why:{en:'Your father\u2019s name reads "Suresh Kumar S" on the form but "Suresh Kumar" on your ration card. One letter.',
+        ta:'படிவத்தில் "Suresh Kumar S", குடும்ப அட்டையில் "Suresh Kumar". ஒரு எழுத்து வேறுபாடு.'}},
+  {id:'TN-2026-NV-9583', svc:'nativity', en:'Nativity Certificate', ta:'பிறப்பிடச் சான்றிதழ்', status:'review',
+   applied:'12 Aug 2026', holder:{en:'Village Administrative Officer, Mambalam',ta:'கிராம நிர்வாக அதிகாரி, மாம்பலம்'}, pct:45, ch:'Super App'},
+  {id:'TN-2026-IC-7203', svc:'income', en:'Income Certificate', ta:'வருமானச் சான்றிதழ்', status:'submitted',
+   applied:'20 Aug 2026', holder:{en:'Revenue Inspector - document audit',ta:'வருவாய் ஆய்வர் - ஆவணச் சரிபார்ப்பு'}, pct:22, ch:'WhatsApp'},
+  {id:'TN-2026-NOC-3310', svc:'window', en:'Petroleum outlet NOC', ta:'பெட்ரோலிய நிலைய NOC', status:'review',
+   applied:'28 Jul 2026', holder:{en:'Four of six departments cleared',ta:'ஆறு துறைகளில் நான்கு அனுமதி'}, pct:66, ch:'Portal', window:true},
+  {id:'TN-2026-DL-4512', svc:'dl', en:'Driving Licence renewal', ta:'ஓட்டுநர் உரிம புதுப்பித்தல்', status:'approved',
+   applied:'05 Jul 2026', holder:{en:'Issued - in your vault',ta:'வழங்கப்பட்டது - உங்கள் சேமிப்பில்'}, pct:100, ch:'Super App'},
+  {id:'TN-2026-RC-8843', svc:'addr', en:'Card address update', ta:'அட்டை முகவரி மாற்றம்', status:'approved',
+   applied:'10 Jun 2026', holder:{en:'Approved by the RDO',ta:'RDO அனுமதித்தார்'}, pct:100, ch:'e-Sevai centre'},
+  {id:'TN-2026-KS-7721', svc:'kisan', en:'PM KISAN enrolment', ta:'PM KISAN பதிவு', status:'pending',
+   applied:'28 May 2026', holder:{en:'Awaiting Central verification',ta:'மத்திய சரிபார்ப்பு நிலுவையில்'}, pct:35, ch:'Portal'},
+  {id:'TN-2025-PP-1102', svc:'income', en:'Pudhumai Penn stipend', ta:'புதுமைப் பெண் உதவித்தொகை', status:'rejected',
+   applied:'15 Apr 2026', holder:{en:'Not admissible - applicant not in Class 11 or 12',ta:'ஏற்கத்தக்கதல்ல - 11 / 12 வகுப்பில் இல்லை'}, pct:100, ch:'Super App'}
+];
+const STAT = {
+  submitted:{en:'Submitted',ta:'சமர்ப்பிக்கப்பட்டது',cls:'t-info'},
+  review:{en:'Under review',ta:'பரிசீலனையில்',cls:'t-warn'},
+  returned:{en:'Needs you',ta:'நடவடிக்கை தேவை',cls:'t-bad'},
+  approved:{en:'Approved',ta:'அனுமதிக்கப்பட்டது',cls:'t-ok'},
+  pending:{en:'Pending',ta:'நிலுவையில்',cls:'t-warn'},
+  rejected:{en:'Not admissible',ta:'ஏற்கப்படவில்லை',cls:'t-bad'}
+};
+const WINDOW_DEPTS = [
+  {en:'Revenue - land use',ta:'வருவாய் - நில பயன்பாடு',s:'ok',d:{en:'Cleared 04 Aug',ta:'ஆக 04 அனுமதி'}},
+  {en:'Fire and Rescue Services',ta:'தீயணைப்பு & மீட்புத் துறை',s:'ok',d:{en:'Cleared 06 Aug',ta:'ஆக 06 அனுமதி'}},
+  {en:'Explosives (PESO)',ta:'வெடிபொருள் (PESO)',s:'ok',d:{en:'Cleared 11 Aug',ta:'ஆக 11 அனுமதி'}},
+  {en:'Highways - access permit',ta:'நெடுஞ்சாலை - அணுகல் அனுமதி',s:'ok',d:{en:'Cleared 14 Aug',ta:'ஆக 14 அனுமதி'}},
+  {en:'Pollution Control Board',ta:'மாசுக் கட்டுப்பாட்டு வாரியம்',s:'now',d:{en:'Site inspection 27 Aug',ta:'கள ஆய்வு ஆக 27'}},
+  {en:'Greater Chennai Corporation',ta:'சென்னை மாநகராட்சி',s:'wait',d:{en:'Queued - 12 days of SLA left',ta:'வரிசையில் - 12 நாட்கள் உள்ளன'}}
+];
+const ACTS = [
+  {k:'attention', ic:'alert', c:'bad', en:'Your Income Certificate came back - one field to fix', ta:'வருமானச் சான்றிதழ் திரும்பியது - ஒரு புலம்',
+   body:{en:'Your father\u2019s name on the form does not match your ration card. Correct it here and it goes forward under the same number. No new application, no second fee.',
+         ta:'படிவத்தில் தந்தை பெயர் குடும்ப அட்டையுடன் பொருந்தவில்லை. இதே எண்ணில் திருத்தலாம். புதிய விண்ணப்பம், இரண்டாம் கட்டணம் தேவையில்லை.'}, when:'18 Aug 2026, 2:15 PM', cta:'fix'},
+  {k:'done', ic:'bolt', c:'ok', en:'Filled and submitted your Nativity Certificate', ta:'பிறப்பிடச் சான்றிதழை நிரப்பி சமர்ப்பித்தேன்',
+   body:{en:'Seven of eight fields came from your Aadhaar, your ration card and the State Family Database. Application TN-2026-NV-9583 raised.',
+         ta:'எட்டு புலங்களில் ஏழு ஆதார், குடும்ப அட்டை, மாநில குடும்பத் தரவுத்தளத்திலிருந்து. விண்ணப்பம் TN-2026-NV-9583.'}, when:'12 Aug 2026, 12:35 PM'},
+  {k:'attention', ic:'clock', c:'warn', en:'Your Community Certificate expires in 47 days', ta:'சாதிச் சான்றிதழ் 47 நாட்களில் காலாவதி',
+   body:{en:'It lapses on 14 October, in the middle of the admission season. I can open the renewal pre-filled from the expiring certificate.',
+         ta:'அக்டோபர் 14 அன்று காலாவதி - சேர்க்கைக் காலத்தின் நடுவில். காலாவதியாகும் சான்றிதழிலிருந்து நிரப்பப்பட்ட புதுப்பித்தலைத் திறக்கிறேன்.'}, when:'20 Aug 2026, 10:32 AM', cta:'renew'},
+  {k:'pending', ic:'bulb', c:'info', en:'Your father qualifies for the old-age pension next month', ta:'தந்தைக்கு அடுத்த மாதம் முதியோர் ஓய்வூதியத் தகுதி',
+   body:{en:'Suresh Kumar turns 59 on 14 September and the household income is within the limit. There is nothing to apply for - I will confirm the entitlement the day the window opens.',
+         ta:'சுரேஷ் குமார் செப் 14 அன்று 59 வயதாகிறார், குடும்ப வருமானம் வரம்பிற்குள். விண்ணப்பம் தேவையில்லை - திறக்கும் அன்றே உறுதிப்படுத்துகிறேன்.'}, when:'21 Aug 2026, 9:05 AM'},
+  {k:'done', ic:'shield', c:'ok', en:'Attached your Community Certificate for you', ta:'சாதிச் சான்றிதழை உங்களுக்காக இணைத்தேன்',
+   body:{en:'TN/CC/2022/CH/009871 was taken from your vault into the Income Certificate application, so you did not upload it a second time.',
+         ta:'TN/CC/2022/CH/009871 உங்கள் சேமிப்பிலிருந்து வருமானச் சான்றிதழ் விண்ணப்பத்தில் இணைக்கப்பட்டது. இரண்டாம் முறை பதிவேற்ற வேண்டியதில்லை.'}, when:'20 Aug 2026, 12:36 PM'},
+  {k:'pending', ic:'build', c:'warn', en:'Chasing the Pollution Control Board on your NOC', ta:'NOC-க்காக மாசுக் கட்டுப்பாட்டு வாரியத்தை நினைவூட்டுகிறேன்',
+   body:{en:'The site inspection is set for 27 August. Six days of the service level remain; if it lapses the file escalates to the District Collector on its own.',
+         ta:'கள ஆய்வு ஆகஸ்ட் 27. கால வரம்பில் ஆறு நாட்கள் உள்ளன; தவறினால் கோப்பு தானாக மாவட்ட ஆட்சியருக்குச் செல்லும்.'}, when:'22 Aug 2026, 4:40 PM'},
+  {k:'attention', ic:'mega', c:'bad', en:'Your road complaint has had no reply for nine days', ta:'சாலைப் புகாருக்கு ஒன்பது நாட்களாக பதில் இல்லை',
+   body:{en:'GRV-2026-88214 with the Greater Chennai Corporation crosses its service level tomorrow and escalates to the Zonal Officer.',
+         ta:'GRV-2026-88214 நாளை கால வரம்பைத் தாண்டி மண்டல அதிகாரிக்குச் செல்லும்.'}, when:'23 Aug 2026, 11:12 AM', cta:'gr'}
+];
+
+const DOCS = [
+  {grp:'Identity', grpTa:'அடையாளம்', items:[
+    {en:'Aadhaar card',ta:'ஆதார் அட்டை',issued:{en:'Issued 10 June 2015',ta:'ஜூன் 10, 2015 வழங்கப்பட்டது'},state:'active',
+     unlocks:{en:'Birth, community and marriage certificates',ta:'பிறப்பு, சாதி, திருமணச் சான்றிதழ்கள்'},ic:'lock'},
+    {en:'Citizen Access Number',ta:'குடிமகன் அணுகல் எண்',issued:{en:'Carried forward from e-Sevai, 2019',ta:'இ-சேவையிலிருந்து தொடர்கிறது, 2019'},state:'active',
+     unlocks:{en:'Every service on every channel. Never reissued, never re-verified',ta:'அனைத்து வழிகளிலும் அனைத்து சேவைகள். மீண்டும் வழங்கப்படாது'},ic:'shield'}]},
+  {grp:'Revenue', grpTa:'வருவாய்', items:[
+    {en:'Community Certificate',ta:'சாதிச் சான்றிதழ்',issued:{en:'Expires 14 October 2026',ta:'அக்டோபர் 14, 2026 காலாவதி'},state:'expiring',
+     unlocks:{en:'Pudhumai Penn, fee concession, reservation claims',ta:'புதுமைப் பெண், கட்டணச் சலுகை, இட ஒதுக்கீடு'},ic:'file'},
+    {en:'Income Certificate',ta:'வருமானச் சான்றிதழ்',issued:{en:'Expired 02 August 2026',ta:'ஆகஸ்ட் 02, 2026 காலாவதியானது'},state:'expired',
+     unlocks:{en:'Scholarships and most welfare schemes',ta:'கல்வி உதவித்தொகை, பல நலத்திட்டங்கள்'},ic:'file'}]},
+  {grp:'Family', grpTa:'குடும்பம்', items:[
+    {en:'Birth Certificate',ta:'பிறப்புச் சான்றிதழ்',issued:{en:'Issued 20 March 1998',ta:'மார்ச் 20, 1998 வழங்கப்பட்டது'},state:'active',
+     unlocks:{en:'Passport, community and nativity certificates',ta:'கடவுச்சீட்டு, சாதி, பிறப்பிடச் சான்றிதழ்'},ic:'file'},
+    {en:'Smart Ration Card',ta:'ஸ்மார்ட் குடும்ப அட்டை',issued:{en:'Synced 18 August 2026',ta:'ஆகஸ்ட் 18, 2026 ஒத்திசைக்கப்பட்டது'},state:'active',
+     unlocks:{en:'Civil supplies, income proof, family linkage',ta:'குடிமைப் பொருள், வருமானச் சான்று, குடும்ப இணைப்பு'},ic:'ration'}]},
+  {grp:'Transport', grpTa:'போக்குவரத்து', items:[
+    {en:'Driving Licence',ta:'ஓட்டுநர் உரிமம்',issued:{en:'Renewed 05 July 2026',ta:'ஜூலை 05, 2026 புதுப்பிக்கப்பட்டது'},state:'active',
+     unlocks:{en:'Vehicle registration and commercial permits',ta:'வாகனப் பதிவு, வணிக அனுமதி'},ic:'car'}]}
+];
+const SCHEMES = [
+  {en:'Old-age pension',ta:'முதியோர் ஓய்வூதியம்',amt:'\u20b91,200 a month',who:{en:'For Suresh Kumar, your father',ta:'உங்கள் தந்தை சுரேஷ் குமாருக்கு'},
+   why:{en:'He turns 59 on 14 September and the household income is within the limit',ta:'செப் 14 அன்று 59 வயது, குடும்ப வருமானம் வரம்பிற்குள்'},state:'auto',open:{en:'No application needed',ta:'விண்ணப்பம் தேவையில்லை'}},
+  {en:'Pudhumai Penn stipend',ta:'புதுமைப் பெண் உதவித்தொகை',amt:'\u20b91,000 a month',who:{en:'For Divya, your sister',ta:'உங்கள் சகோதரி திவ்யாவுக்கு'},
+   why:{en:'Government school, Class 11, with community and income already on record',ta:'அரசுப் பள்ளி, 11ஆம் வகுப்பு, சமூகமும் வருமானமும் பதிவில்'},state:'soon',open:{en:'Opens 1 September 2026',ta:'செப்டம்பர் 1, 2026 திறக்கிறது'}},
+  {en:'CM Health Insurance',ta:'முதல்வர் மருத்துவக் காப்பீடு',amt:'\u20b95,00,000 cover',who:{en:'The whole household',ta:'முழுக் குடும்பமும்'},
+   why:{en:'Enrolled through your ration card',ta:'உங்கள் குடும்ப அட்டை வழியாகப் பதிவு'},state:'active',open:{en:'Active now',ta:'இப்போது செயலில்'}},
+  {en:'First graduate fee concession',ta:'முதல் பட்டதாரி கட்டணச் சலுகை',amt:'Full tuition',who:{en:'For you',ta:'உங்களுக்கு'},
+   why:{en:'It needs a valid income certificate, and yours expired on 2 August',ta:'செல்லுபடியான வருமானச் சான்றிதழ் தேவை, உங்களது ஆக 2 காலாவதி'},state:'blocked',open:{en:'Renew the income certificate first',ta:'முதலில் வருமானச் சான்றிதழைப் புதுப்பியுங்கள்'}}
+];
+const EVENTS = [
+  {id:'birth', em:'\ud83d\udc76', en:'A child was born', ta:'குழந்தை பிறந்தது', n:{en:'3 services, chained',ta:'3 சேவைகள், தொடராக'}},
+  {id:'marriage', em:'\ud83d\udc8d', en:'I am getting married', ta:'நான் திருமணம் செய்கிறேன்', n:{en:'3 services, chained',ta:'3 சேவைகள், தொடராக'}},
+  {id:'death', em:'\ud83d\udd4a\ufe0f', en:'A family member passed away', ta:'குடும்ப உறுப்பினர் இறந்தார்', n:{en:'5 services, in order',ta:'5 சேவைகள், வரிசையாக'}},
+  {id:'college', em:'\ud83c\udf93', en:'Joining school or college', ta:'பள்ளி / கல்லூரியில் சேர்தல்', n:{en:'3 services',ta:'3 சேவைகள்'}},
+  {id:'move', em:'\ud83d\udce6', en:'I am moving home', ta:'இடம் மாறுகிறேன்', n:{en:'4 records, one change',ta:'4 பதிவுகள், ஒரே மாற்றம்'}},
+  {id:'biz', em:'\ud83c\udfea', en:'I am starting a business', ta:'தொழில் தொடங்குகிறேன்', n:{en:'6 departments, one window',ta:'6 துறைகள், ஒரே சாளரம்'}}
+];
+const PLANS = {
+  marriage:{sum:{en:'Congratulations. I will prepare the marriage certificate now and hold the Kalyana Uthavi application until the certificate is issued, because the scheme asks for it as proof.',
+                 ta:'வாழ்த்துகள். திருமணச் சான்றிதழை இப்போது தயாரிக்கிறேன். திட்டம் அதை ஆதாரமாகக் கேட்பதால், சான்றிதழ் வந்த பிறகே கல்யாண உதவி விண்ணப்பம்.'},
+    items:[
+      {en:'Marriage Certificate',ta:'திருமணச் சான்றிதழ்',svc:'marriage',when:'now',
+       auto:['Your name','Date of birth','Aadhaar','Father','Mother','Address','Community certificate'],
+       you:['Date of marriage','Place','Spouse name','Spouse Aadhaar','Witness 1','Witness 2']},
+      {en:'Kalyana Uthavi Thittam',ta:'கல்யாண உதவித் திட்டம்',svc:null,when:'after',
+       auto:['Applicant name','Community certificate','Income certificate','Aadhaar','Bank account'],you:['Marriage certificate','Spouse details'],
+       note:{en:'Needs the marriage certificate first. I will start it the day it is signed.',ta:'திருமணச் சான்றிதழ் தேவை. கையொப்பமிட்ட அன்றே தொடங்குகிறேன்.'}},
+      {en:'Ration card - add your spouse',ta:'குடும்ப அட்டை - இணையரைச் சேர்க்க',svc:'addmem',when:'after',
+       auto:['Card number','Head of family','Address'],you:['Spouse Aadhaar','Relationship'],
+       note:{en:'This also updates your household record, which every income and welfare check reads.',ta:'இது குடும்பப் பதிவையும் புதுப்பிக்கும் - வருமான, நலத் தகுதிச் சரிபார்ப்புகள் அதைப் படிக்கின்றன.'}}]},
+  birth:{sum:{en:'I can register the birth, and once the certificate is signed I will chain the ration card addition and the insurance update from it without asking you again.',
+              ta:'பிறப்பைப் பதிவு செய்கிறேன். சான்றிதழ் கையொப்பமிட்டதும், குடும்ப அட்டைச் சேர்க்கையும் காப்பீட்டுப் புதுப்பித்தலும் மீண்டும் கேட்காமல் தொடரும்.'},
+    items:[
+      {en:'Birth Certificate',ta:'பிறப்புச் சான்றிதழ்',svc:'birth',when:'now',
+       auto:['Father','Father Aadhaar','Mother','Address','District','Ration card'],you:['Child\u2019s name','Date of birth','Time','Hospital','Type of birth']},
+      {en:'Ration card - add the newborn',ta:'குடும்ப அட்டை - குழந்தையைச் சேர்க்க',svc:'addmem',when:'after',
+       auto:['Card number','Head of family','Address'],you:['Birth certificate number'],
+       note:{en:'Chained: raised the moment the birth certificate is signed.',ta:'சான்றிதழ் கையொப்பமிட்ட உடனே தொடங்கும்.'}},
+      {en:'CM Health Insurance - add a member',ta:'முதல்வர் காப்பீடு - உறுப்பினர் சேர்க்க',svc:null,when:'after',
+       auto:['Policy number','Household members'],you:[],
+       note:{en:'No application at all once the household record updates.',ta:'குடும்பப் பதிவு புதுப்பித்ததும் விண்ணப்பமே தேவையில்லை.'}}]},
+  death:{sum:{en:'I am sorry for your loss. Five things usually follow, and I have put them in the order the offices need them. None of them needs an office visit.',
+              ta:'உங்கள் இழப்பிற்கு வருந்துகிறேன். வழக்கமாக ஐந்து பணிகள் தொடர்கின்றன - அலுவலகங்களுக்குத் தேவையான வரிசையில் அடுக்கியுள்ளேன். எதற்கும் நேரில் செல்ல வேண்டியதில்லை.'},
+    items:[
+      {en:'Death Certificate',ta:'இறப்புச் சான்றிதழ்',svc:null,when:'now',auto:['Informant name','Address','District','Relationship'],you:['Name of the deceased','Date of death','Place of death']},
+      {en:'Legal Heir Certificate',ta:'வாரிசுச் சான்றிதழ்',svc:'heir',when:'after',
+       auto:['Applicant name','Relationship','Family members','Address'],you:['Name of the deceased','Date of death'],
+       note:{en:'Family members come from the State Family Database, so you do not list them or prove them.',ta:'குடும்ப உறுப்பினர்கள் தரவுத்தளத்திலிருந்து வருவார்கள் - பட்டியலிடவோ நிரூபிக்கவோ தேவையில்லை.'}},
+      {en:'Ration card - change the head of family',ta:'குடும்ப அட்டை - தலைவர் மாற்றம்',svc:null,when:'after',auto:['Card number','Members'],you:['New head of family']},
+      {en:'Family pension transfer',ta:'குடும்ப ஓய்வூதிய மாற்றம்',svc:null,when:'after',auto:['Pensioner ID','Bank account'],you:['Relationship proof']},
+      {en:'Patta transfer',ta:'பட்டா மாற்றம்',svc:'patta',when:'later',auto:['Survey number','Village','Extent'],you:['Legal heir certificate'],
+       note:{en:'Last, because it needs the legal heir certificate above.',ta:'கடைசியாக - மேலுள்ள வாரிசுச் சான்றிதழ் தேவை.'}}]},
+  college:{sum:{en:'Admissions ask for three documents together. Two are already in your vault. The income certificate has expired, so I have put its renewal first - the fee concession is blocked until it is issued.',
+                ta:'சேர்க்கைக்கு மூன்று ஆவணங்கள் ஒன்றாகக் கேட்கப்படும். இரண்டு உங்கள் சேமிப்பில் உள்ளன. வருமானச் சான்றிதழ் காலாவதி - அது வரும் வரை கட்டணச் சலுகை நிற்கும், எனவே முதலில் அது.'},
+    items:[
+      {en:'Income Certificate - renew',ta:'வருமானச் சான்றிதழ் - புதுப்பிப்பு',svc:'income',when:'now',
+       auto:['Name','Father','Aadhaar','Address','Ration card','Family members'],you:['Annual income','Purpose']},
+      {en:'Community Certificate - renew early',ta:'சாதிச் சான்றிதழ் - முன்பே புதுப்பிப்பு',svc:'community',when:'now',
+       auto:['Name','Father','Mother','Community','Address'],you:['Purpose'],
+       note:{en:'It expires 14 October, in the middle of admissions. Better now than then.',ta:'அக் 14 காலாவதி - சேர்க்கை நடுவில். அப்போதைவிட இப்போது நல்லது.'}},
+      {en:'First graduate fee concession',ta:'முதல் பட்டதாரி கட்டணச் சலுகை',svc:null,when:'after',
+       auto:['Name','Income certificate','Community certificate'],you:['College and course']}]},
+  move:{sum:{en:'Moving touches four records. Change the address once here and I will push it to all four, instead of asking you the same thing four times.',
+             ta:'இடம் மாறுதல் நான்கு பதிவுகளைத் தொடுகிறது. இங்கே ஒருமுறை மாற்றுங்கள் - நான்கிலும் நானே புதுப்பிக்கிறேன், நான்கு முறை கேட்க மாட்டேன்.'},
+    items:[
+      {en:'Ration card address change',ta:'குடும்ப அட்டை முகவரி மாற்றம்',svc:'addr',when:'now',auto:['Card number','Members','Current address'],you:['New address','Proof of the new address']},
+      {en:'Driving licence address',ta:'ஓட்டுநர் உரிம முகவரி',svc:null,when:'after',auto:['Licence number','Name','New address'],you:[]},
+      {en:'Electoral roll shift',ta:'வாக்காளர் பட்டியல் மாற்றம்',svc:null,when:'after',auto:['EPIC number','Name','New address'],you:['New ward']},
+      {en:'Nativity Certificate - new locality',ta:'பிறப்பிடச் சான்றிதழ் - புதிய பகுதி',svc:'nativity',when:'later',auto:['Name','Date of birth','Aadhaar','Address'],you:['Purpose'],
+       note:{en:'Only after twelve months of residence at the new address. I will remind you then.',ta:'புதிய முகவரியில் பன்னிரண்டு மாதங்கள் வசித்த பிறகே. அப்போது நினைவூட்டுகிறேன்.'}}]},
+  biz:{sum:{en:'A retail outlet needs six departments. You apply once, on one number, and the request goes to all six at the same time - not one after another, and not carried by you.',
+            ta:'ஒரு விற்பனை நிலையத்திற்கு ஆறு துறைகள் தேவை. ஒரே எண்ணில் ஒருமுறை விண்ணப்பிக்கிறீர்கள் - ஆறு துறைகளுக்கும் ஒரே நேரத்தில் செல்கிறது, ஒன்றன்பின் ஒன்றல்ல, நீங்கள் எடுத்துச் செல்லவும் வேண்டாம்.'},
+    items:[
+      {en:'Single-window NOC, six departments',ta:'ஒற்றைச் சாளர NOC, ஆறு துறைகள்',svc:'window',when:'now',
+       auto:['Applicant name','Aadhaar','Address','PAN','Land survey number'],you:['Site address','Dealership letter','Site plan']},
+      {en:'Trade licence - Corporation',ta:'வணிக உரிமம் - மாநகராட்சி',svc:'trade',when:'after',auto:['Applicant','Site address','NOC reference'],you:['Trade category']},
+      {en:'Startup TN registration',ta:'ஸ்டார்ட்அப் TN பதிவு',svc:'startup',when:'later',auto:['PAN','Aadhaar','Address'],you:['Entity type','Sector']}]}
+};
+const GR_TARGETS = [
+  {id:'infra', ic:'build', en:'A road, drain, light or public place', ta:'சாலை, வடிகால், விளக்கு, பொது இடம்'},
+  {id:'app', ic:'file', en:'One of my applications', ta:'என் விண்ணப்பங்களில் ஒன்று'},
+  {id:'centre', ic:'pin', en:'An e-Sevai centre or its operator', ta:'இ-சேவை மையம் அல்லது இயக்குபவர்'},
+  {id:'officer', ic:'user', en:'An officer or an office', ta:'அதிகாரி அல்லது அலுவலகம்'},
+  {id:'scheme', ic:'heart', en:'A scheme payment I have not received', ta:'கிடைக்காத திட்டப் பணம்'},
+  {id:'platform', ic:'grid', en:'This app itself', ta:'இந்தச் செயலியே'}
+];
+const GR_ROUTES = {
+  infra:{dept:{en:'Greater Chennai Corporation - Roads, Zone 9',ta:'சென்னை மாநகராட்சி - சாலைகள், மண்டலம் 9'},sla:{en:'7 days',ta:'7 நாட்கள்'},conf:'96'},
+  app:{dept:{en:'Revenue Department - Mambalam Taluk Office',ta:'வருவாய்த் துறை - மாம்பலம் வட்டாட்சியர் அலுவலகம்'},sla:{en:'5 days',ta:'5 நாட்கள்'},conf:'94'},
+  centre:{dept:{en:'TNeGA - Service Channel Agency, Chennai South',ta:'TNeGA - சேவை வழி ஏஜென்சி, தென் சென்னை'},sla:{en:'7 days',ta:'7 நாட்கள்'},conf:'92'},
+  officer:{dept:{en:'Departmental Head, copy to the District Collector',ta:'துறைத் தலைவர், மாவட்ட ஆட்சியருக்கு நகல்'},sla:{en:'10 days',ta:'10 நாட்கள்'},conf:'88'},
+  scheme:{dept:{en:'Social Welfare Department - disbursement cell',ta:'சமூக நலத்துறை - வழங்கல் பிரிவு'},sla:{en:'7 days',ta:'7 நாட்கள்'},conf:'91'},
+  platform:{dept:{en:'TNeGA - platform support',ta:'TNeGA - தள ஆதரவு'},sla:{en:'3 days',ta:'3 நாட்கள்'},conf:'99'}
+};
+const GRIEVANCES = [
+  {id:'GRV-2026-88214', en:'Potholes on 4th Street since the water line work', ta:'குடிநீர் பணிக்குப் பின் 4வது தெருவில் பள்ளங்கள்',
+   dept:{en:'Greater Chennai Corporation - Roads, Zone 9',ta:'சென்னை மாநகராட்சி - சாலைகள், மண்டலம் 9'}, raised:'14 Aug 2026', level:2, status:'review', ch:{en:'WhatsApp, with a photograph',ta:'WhatsApp, புகைப்படத்துடன்'}},
+  {id:'GRV-2026-77031', en:'Income Certificate pending beyond its 10 days', ta:'வருமானச் சான்றிதழ் 10 நாட்களைத் தாண்டி நிலுவை',
+   dept:{en:'Revenue - Mambalam Taluk Office',ta:'வருவாய் - மாம்பலம் வட்டாட்சியர்'}, raised:'22 Aug 2026', level:1, status:'submitted', ch:{en:'Super App',ta:'செயலி'}},
+  {id:'GRV-2026-51188', en:'An operator asked for cash above the notified fee', ta:'அறிவிக்கப்பட்ட கட்டணத்திற்கு மேல் பணம் கேட்டார்',
+   dept:{en:'TNeGA - Service Channel Agency',ta:'TNeGA - சேவை வழி ஏஜென்சி'}, raised:'02 Jul 2026', level:4, status:'approved', ch:{en:'Voice line 1800-425-6000',ta:'குரல் வழி 1800-425-6000'}}
+];
+
+/* ============================================================
+   navigation
+   ============================================================ */
+const TABS = [
+  {id:'home', ic:'home', en:'Home', ta:'முகப்பு'},
+  {id:'apps', ic:'file', en:'Applications', ta:'விண்ணப்பம்'},
+  {id:'FAB'},
+  {id:'vault', ic:'wallet', en:'Vault', ta:'ஆவணங்கள்'},
+  {id:'profile', ic:'user', en:'Profile', ta:'சுயவிவரம்'}
+];
+const TAB_OF = {home:'home', agent:'home', plan:'home', activity:'home', schemes:'home', participate:'home', notify:'home',
+  apps:'apps', app:'apps', fix:'apps', window:'apps', done:'apps',
+  services:'FAB', cat:'FAB', apply:'FAB',
+  vault:'vault',
+  profile:'profile', family:'profile', member:'profile', grievance:'profile', grlist:'profile', gr:'profile', contact:'profile'};
+
+function go(s, push){
+  if (push !== false && S.screen !== s) S.stack.push(S.screen);
+  S.screen = s;
+  const base = s.split(':')[0];
+  S.tab = TAB_OF[base] || '';
+  if (base === 'apply') S.form = {step:1, docState:'idle', attempts:0, values:{}};
+  if (base === 'grievance') S.grievance = {step:1, target:null};
+  render(); scrollTop();
+}
+function back(){
+  S.screen = S.stack.pop() || 'home';
+  S.tab = TAB_OF[S.screen.split(':')[0]] || '';
+  render(); scrollTop();
+}
+function scrollTop(){ const v = document.getElementById('vp'); if (v) v.scrollTop = 0; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastmsg').textContent = msg;
+  t.classList.add('on'); clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.classList.remove('on'), 3400);
+}
+function setF(k,v){ S.filter[k]=v; render(); }
+function setLang(l){ S.lang=l; render(); }
+function signOut(){ S.authed=false; S.screen='login'; S.tab='home'; render(); }
+function dl(n){ toast(L(n+' saved to your vault.', n+' உங்கள் சேமிப்பில் சேர்க்கப்பட்டது.')); }
+
+/* ---------- shared pieces ---------- */
+const tile = c => `<button class="tile ${c.g}" onclick="go('cat:${c.id}')">
+  <span class="bx">${I[c.ic]}</span>
+  <span><h3>${L(c.en,c.ta)}<em>${L(c.ta,c.en)}</em></h3><span class="cnt">${c.n} ${L('services','சேவைகள்')}</span></span></button>`;
+
+function appCard(a){
+  const st = STAT[a.status];
+  const done = a.status==='approved' || a.status==='rejected';
+  return `<button class="appcard" onclick="go('${a.window?'window':'app'}:${a.id}')">
+    <div class="row">
+      <div class="grow"><h4>${L(a.en,a.ta)}</h4>
+        <div class="meta">${a.id} · ${L('filed','தாக்கல்')} ${a.applied}</div></div>
+      <span class="tag ${st.cls}"><i class="dot"></i>${L(st.en,st.ta)}</span>
+    </div>
+    <div class="hold">${a.window?I.build:I.clock}<span>${L(a.holder.en,a.holder.ta)}</span></div>
+    ${done?'':`<div class="bar"><i style="width:${a.pct}%"></i></div>`}
+  </button>`;
+}
+const TONE = {ok:['var(--ok-bg)','var(--ok)'], bad:['var(--bad-bg)','var(--bad)'], warn:['var(--warn-bg)','var(--warn)'], info:['var(--info-bg)','var(--info)']};
+function actCard(a){
+  const [bg,fg] = TONE[a.c];
+  const cta = a.cta==='fix' ? `<button class="link" onclick="event.stopPropagation();go('fix:TN-2025-IC-1124')">${L('Correct it now','இப்போதே திருத்து')} \u2192</button>`
+    : a.cta==='renew' ? `<button class="link" onclick="event.stopPropagation();go('apply:community')">${L('Start the renewal','புதுப்பித்தலைத் தொடங்கு')} \u2192</button>`
+    : a.cta==='gr' ? `<button class="link" onclick="event.stopPropagation();go('gr:GRV-2026-88214')">${L('Open the grievance','புகாரைத் திற')} \u2192</button>` : '';
+  return `<div class="agentcard">
+    <div class="rowtop">
+      <span class="aico" style="background:${bg};color:${fg}">${I[a.ic]}</span>
+      <div class="grow"><h4>${L(a.en,a.ta)}</h4><div class="tam">${L(a.ta,a.en)}</div></div>
+    </div>
+    <p>${L(a.body.en,a.body.ta)}</p>
+    <div class="foot"><span class="tiny">${a.when}</span>${cta}</div>
+  </div>`;
+}
+
+/* ============================================================
+   login / otp
+   ============================================================ */
+function scLogin(){
+  return `
+  <div class="loginwrap">
+    <div class="loginmark">${I.shield}</div>
+    <h1 class="logintitle">${L('Vetri Tamizhagam','வெற்றி தமிழகம்')}</h1>
+    <div class="loginsub">${L('Makkal Sevai Super App','மக்கள் சேவை செயலி')}</div>
+    <p class="logindesc">${L('Sign in to securely access your government services and document vault.','அரசுச் சேவைகள் மற்றும் ஆவணச் சேமிப்பைப் பாதுகாப்பாக அணுக உள்நுழையவும்.')}</p>
+    <div class="field">
+      <input id="loginName" value="${S.authName||''}" placeholder="${L('Your full name','உங்கள் முழுப் பெயர்')}">
+    </div>
+    <div class="field phonefield">
+      <span class="cc">+91</span>
+      <input id="loginMobile" value="${S.authMobile||''}" maxlength="10" inputmode="numeric" placeholder="${L('Mobile number','அலைபேசி எண்')}">
+    </div>
+    <label class="checkrow">
+      <input type="checkbox" id="loginConsent">
+      <span>${L('I accept the Terms & Conditions and understand this is a prototype demonstration.','நான் விதிமுறைகளை ஏற்கிறேன், இது ஒரு முன்மாதிரி எனப் புரிந்துகொள்கிறேன்.')}</span>
+    </label>
+    <button class="btn" onclick="doAuthenticate()">${L('Authenticate','அங்கீகரிக்க')} ${I.arrowr}</button>
+    <div class="loginfoot">${L('Protected by Vetri Sevai Connect','Vetri Sevai Connect ஆல் பாதுகாக்கப்படுகிறது')}</div>
+  </div>`;
+}
+function doAuthenticate(){
+  const nameEl = document.getElementById('loginName');
+  const mobEl = document.getElementById('loginMobile');
+  const consent = document.getElementById('loginConsent');
+  if (!consent || !consent.checked){
+    toast(L('Please accept the Terms & Conditions to continue.','தொடர விதிமுறைகளை ஏற்கவும்.'));
+    return;
+  }
+  S.authName = (nameEl && nameEl.value.trim()) || ME.name;
+  S.authMobile = (mobEl && mobEl.value.trim()) || '89200 34934';
+  S.screen = 'otp'; render();
+}
+function scOtp(){
+  return `
+  <div class="loginwrap">
+    <div class="otpicon">${I.lock}</div>
+    <h1 class="logintitle">${L('Verify your number','எண்ணை சரிபார்க்கவும்')}</h1>
+    <p class="logindesc">${L('We\u2019ve sent a 6-digit code to','6 இலக்கக் குறியீடு அனுப்பப்பட்டது')}<br><b>+91 ${S.authMobile||'89200 34934'}</b></p>
+    <div class="otprow">${[0,1,2,3,4,5].map(i=>`<input class="otpbox" maxlength="1" inputmode="numeric" oninput="otpNext(this,${i})">`).join('')}</div>
+    <div class="demotag">${L('Demo OTP','டெமோ OTP')}: <b>123456</b></div>
+    <button class="btn" onclick="doVerifyOtp()">${L('Verify & proceed','சரிபார்த்துத் தொடர')} ${I.check}</button>
+    <button class="linkbtn" onclick="S.screen='login'; render();">${L('Change number','எண்ணை மாற்ற')}</button>
+  </div>`;
+}
+function otpNext(el,i){
+  el.value = el.value.replace(/[^0-9]/g,'').slice(0,1);
+  if (el.value && i<5){
+    const boxes = document.querySelectorAll('.otpbox');
+    if (boxes[i+1]) boxes[i+1].focus();
+  }
+}
+function doVerifyOtp(){
+  S.authed = true; S.screen = 'home'; S.tab = 'home'; render();
+}
+
+/* ============================================================
+   home
+   ============================================================ */
+function scHome(){
+  const active = APPS.filter(a=>['returned','review','submitted'].includes(a.status)).slice(0,3);
+  return `
+  <div class="hdr-dark">
+    <div class="greet">
+      <div>
+        <div class="eyebrow">${L('Vetri Tamizhagam','வெற்றி தமிழகம்')}</div>
+        <h1>${L('Good morning, Tharun','காலை வணக்கம், தருண்')}</h1>
+        <div class="can">${I.shield} ${ME.can}</div>
+      </div>
+      <button class="bell" onclick="go('notify')" aria-label="${L('Notifications','அறிவிப்புகள்')}">${I.bell}<i></i></button>
+    </div>
+  </div>
+
+  <div class="sect" style="margin-top:10px"><div class="carousel">
+    <button class="promo p-red" onclick="go('schemes')">
+      <span class="kind">${L('No application needed','விண்ணப்பம் தேவையில்லை')}</span>
+      <div><h3>${L('Your father qualifies next month','தந்தைக்கு அடுத்த மாதம் தகுதி')}</h3>
+        <p>${L('Old-age pension, worked out from records the State already holds.','முதியோர் ஓய்வூதியம் - அரசிடம் உள்ள பதிவுகளிலிருந்தே கணக்கிடப்பட்டது.')}</p></div>
+    </button>
+    <button class="promo p-navy" onclick="go('vault')">
+      <span class="kind">${L('Your vault','உங்கள் சேமிப்பு')}</span>
+      <div><h3>${L('Community Certificate expires in 47 days','சாதிச் சான்றிதழ் 47 நாட்களில் காலாவதி')}</h3>
+        <p>${L('The renewal opens pre-filled from the expiring certificate.','காலாவதியாகும் சான்றிதழிலிருந்து நிரப்பப்பட்டு திறக்கும்.')}</p></div>
+    </button>
+    <button class="promo p-amber" onclick="go('participate')">
+      <span class="kind">${L('Have your say','உங்கள் கருத்து')}</span>
+      <div><h3>${L('Rate the services you used','பயன்படுத்திய சேவைகளை மதிப்பிடுங்கள்')}</h3>
+        <p>${L('Two finished applications are waiting for your rating.','முடிந்த இரு விண்ணப்பங்கள் மதிப்பீட்டுக்குக் காத்திருக்கின்றன.')}</p></div>
+    </button>
+  </div></div>
+
+  <div class="sect"><div class="duo">
+    <button class="a" onclick="go('agent')">${I.chat}
+      <strong>${L('Tell me what happened','என்ன நடந்தது சொல்லுங்கள்')}</strong>
+      <span>${L('and I will find the services','சேவைகளை நான் தேடுகிறேன்')}</span></button>
+    <button class="b" onclick="go('services')">${I.file}
+      <strong>${L('Browse all services','சேவைகளைப் பார்க்க')}</strong>
+      <span>${L('69 live, 6 departments','69 சேவைகள், 6 துறைகள்')}</span></button>
+  </div></div>
+
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Start in one tap','ஒரே தட்டலில்')}</h2><span class="tiny">${L('used most near you','அருகில் அதிகம் பயன்பட்டவை')}</span></div>
+    <div class="quick">
+      ${[['community','Community','சாதி','g-blue','file'],['income','Income','வருமானம்','g-orange','chart'],
+         ['nativity','Nativity','பிறப்பிடம்','g-green','pin'],['patta','Patta','பட்டா','g-purple','leaf']]
+        .map(([id,en,ta,g,ic])=>`<button onclick="go('apply:${id}')">
+          <span class="sq ${g}">${I[ic]}</span>
+          <span class="nm">${L(en,ta)}<em>${L(ta,en)}</em></span></button>`).join('')}
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Departments','துறைகள்')}</h2>
+      <button class="link" onclick="go('services')">${L('All services','அனைத்தும்')} \u2192</button></div>
+    <div class="tiles">${CATS.slice(0,4).map(tile).join('')}</div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Where things stand','நிலவரம்')}</h2>
+      <button class="link" onclick="go('apps')">${L('View all','அனைத்தையும்')} \u2192</button></div>
+    <div class="list">${active.map(appCard).join('')}</div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-h"><h2>${L('What I did for you','நான் செய்தவை')}</h2>
+      <button class="link" onclick="go('activity')">${L('Full log','முழுப் பட்டியல்')} \u2192</button></div>
+    <div class="list">${ACTS.slice(0,3).map(actCard).join('')}</div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Report a problem','புகார் அளிக்க')}</h2></div>
+    <div class="pad"><button class="promo p-navy" style="width:100%;min-height:auto;border-radius:20px;text-align:left" onclick="go('grievance')">
+      <span class="kind">${L('Grievance','குறை தீர்ப்பு')}</span>
+      <div style="margin-top:14px"><h3 style="font-size:17px">${L('You will not have to name a department','துறையைத் தேர்வு செய்ய வேண்டியதில்லை')}</h3>
+        <p>${L('Describe it in Tamil or English, add a photograph. Finding the right office is our work, not yours.','தமிழிலோ ஆங்கிலத்திலோ விவரியுங்கள், புகைப்படம் சேர்க்கலாம். சரியான அலுவலகத்தைக் கண்டறிவது எங்கள் வேலை.')}</p></div>
+    </button></div>
+  </div>`;
+}
+
+/* ============================================================
+   catalogue
+   ============================================================ */
+function srvRow(s, c){
+  const stmap = {ready:['t-ok','In your vault','சேமிப்பில் உள்ளது'], apply:['t-mute','Apply','விண்ணப்பிக்க'],
+    action:['t-bad','Needs you','நடவடிக்கை'], pending:['t-warn','Pending','நிலுவையில்'],
+    progress:['t-info','In progress','நடைபெறுகிறது'], clear:['t-ok','Nothing due','நிலுவை இல்லை']};
+  const m = stmap[s.state] || stmap.apply;
+  const target = s.state==='ready' ? `dl('${L(s.en,s.ta)}')`
+    : s.id==='window' ? `go('window:TN-2026-NOC-3310')`
+    : s.state==='action' ? `go('app:TN-2025-IC-1124')` : `go('apply:${s.id}')`;
+  return `<button class="srow" onclick="${target}">
+    <span class="ico ${c?c.g:'g-blue'}" style="color:#fff">${I[c?c.ic:'file']}</span>
+    <span class="grow">
+      <h4>${L(s.en,s.ta)}</h4><span class="tam">${L(s.ta,s.en)}</span>
+      <span class="sub">${L(s.note.en,s.note.ta)}</span>
+      <span class="chipset"><span class="mini you">${s.tier}</span><span class="mini you">${L('within','காலம்')} ${s.sla}</span></span>
+    </span>
+    <span class="tag ${m[0]}">${L(m[1],m[2])}</span></button>`;
+}
+function scServices(){
+  const f = S.filter.svc;
+  const all = [];
+  CATS.forEach(c => (SERVICES[c.id]||[]).forEach(s => all.push(Object.assign({}, s, {c:c}))));
+  const shown = f==='all' ? [] : all.filter(s => f==='ready' ? s.state==='ready' : f==='multi' ? s.tier==='Multi-dept' : s.tier===f);
+  return `
+  <div class="hdr-dark">
+    <div class="eyebrow">${L('Catalogue','சேவைப் பட்டியல்')}</div>
+    <h1>${L('All services','அனைத்து சேவைகள்')}</h1>
+    <div class="sub">${L('69 live today, 500 by the end of Phase 3','இன்று 69, கட்டம் 3 முடிவில் 500')}</div>
+  </div>
+  <div class="sect">
+    <div class="searchbox">${I.search}
+      <input id="svcq" placeholder="${L('Search a certificate, licence or scheme','சான்றிதழ், உரிமம், திட்டம் தேடுங்கள்')}" oninput="searchNow(this.value)">
+    </div>
+  </div>
+  <div class="sect" style="margin-top:14px"><div class="chips">
+    ${[['all','By department','துறை வாரியாக'],['State','State','மாநிலம்'],['Central','Central','மத்திய'],
+       ['Local body','Local body','உள்ளாட்சி'],['multi','Multi-department','பல துறை'],['ready','Already mine','என்னிடம் உள்ளது']]
+      .map(([k,en,ta])=>`<button class="chip ${f===k?'on':''}" onclick="setF('svc','${k}')">${L(en,ta)}</button>`).join('')}
+  </div></div>
+  <div id="searchres"></div>
+  <div class="sect" style="margin-top:16px">
+    ${f==='all'
+      ? `<div class="list">${CATS.map(c=>`<button class="srow" onclick="go('cat:${c.id}')">
+          <span class="ico ${c.g}" style="color:#fff">${I[c.ic]}</span>
+          <span class="grow"><h4>${L(c.en,c.ta)}</h4><span class="tam">${L(c.ta,c.en)}</span>
+            <span class="sub">${L(c.sub.en,c.sub.ta)}</span></span>
+          <span class="tag t-mute">${c.n}</span>
+          <span class="arw">${I.chev}</span></button>`).join('')}</div>`
+      : `<div class="list">${shown.length ? shown.map(s=>srvRow(s,s.c)).join('')
+          : `<div class="card"><p class="tiny" style="margin:0">${L('Nothing under this filter yet. Clear it to see every department.','இந்த வடிகட்டலில் எதுவும் இல்லை. அழித்து அனைத்துத் துறைகளையும் பாருங்கள்.')}</p></div>`}</div>`}
+  </div>
+  <div class="sect" style="margin-bottom:24px">
+    <div class="sect-h"><h2>${L('Would you rather speak?','பேச விரும்புகிறீர்களா?')}</h2></div>
+    <div class="voicebar" onclick="go('contact')">
+      <span class="mic">${I.mic}</span>
+      <div class="grow"><h4>${L('Apply by voice, in Tamil','தமிழில் குரல் வழியாக விண்ணப்பிக்க')}</h4>
+        <p>${L('1800-425-6000, or a counter 400 m away','1800-425-6000, அல்லது 400 மீ தொலைவில் ஒரு மையம்')}</p></div>
+      <span style="width:16px;height:16px;stroke:rgba(255,255,255,.6);stroke-width:2">${I.chev}</span>
+    </div>
+  </div>`;
+}
+function searchNow(q){
+  const box = document.getElementById('searchres'); if(!box) return;
+  q = (q||'').trim().toLowerCase();
+  if (q.length < 2){ box.innerHTML=''; return; }
+  const hits = [];
+  CATS.forEach(c => (SERVICES[c.id]||[]).forEach(s => {
+    if ((s.en+' '+s.ta+' '+s.note.en+' '+s.note.ta+' '+c.en+' '+c.ta).toLowerCase().includes(q)) hits.push({s:s,c:c});
+  }));
+  box.innerHTML = `<div class="sect" style="margin-top:16px">
+    <div class="sect-h"><h2>${hits.length} ${L('found','கிடைத்தது')}</h2><span class="tiny">"${q}"</span></div>
+    <div class="list">${hits.length ? hits.map(h=>srvRow(h.s,h.c)).join('')
+      : `<div class="card"><p class="tiny" style="margin:0">${L('No service matches that word. Try describing what happened instead \u2014 tap "Tell me what happened" on the home screen.','அந்தச் சொல்லுக்குப் பொருத்தம் இல்லை. நடந்ததை விவரித்துப் பாருங்கள்.')}</p></div>`}</div></div>`;
+}
+function scCat(id){
+  const c = CATS.find(x=>x.id===id) || CATS[0];
+  const list = SERVICES[id] || [];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L(c.en,c.ta)}</h1>
+    <div class="sub">${L(c.ta,c.en)} \u00b7 ${list.length} ${L('live now','இப்போது இயங்குகிறது')}</div>
+  </div>
+  <div class="notice n-info" style="margin-top:20px">${I.bolt}
+    <span>${L('Every form here arrives pre-filled from your record. You type only what the Government does not already hold.',
+              'இங்குள்ள ஒவ்வொரு படிவமும் உங்கள் பதிவிலிருந்து நிரப்பப்பட்டு வரும். அரசிடம் இல்லாததை மட்டும் நீங்கள் தட்டச்சு செய்யுங்கள்.')}</span></div>
+  <div class="list">${list.map(s=>srvRow(s,c)).join('')}</div>
+  <div class="sect" style="margin-bottom:24px">
+    <div class="sect-h"><h2>${L('Not sure which one?','எது தேவை எனத் தெரியவில்லையா?')}</h2></div>
+    <div class="pad"><button class="btn btn-ghost" onclick="go('agent')">${I.chat} ${L('Describe your situation instead','நிலையை விவரியுங்கள்')}</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   apply: four steps, with a preview before submission
+   ============================================================ */
+function scApply(id){
+  const s = findService(id) || {en:'Certificate', ta:'சான்றிதழ்', ta2:'', sla:'15 days', tier:'State'};
+  const f = defaultForm(id);
+  const step = S.form.step;
+  const names = [['Identity','அடையாளம்'],['Details','விவரங்கள்'],['Documents','ஆவணங்கள்'],['Preview','முன்பார்வை']];
+  const bars = names.map((n,i)=>{
+    const k=i+1, cls = k<step?'done':k===step?'on':'';
+    return `<div class="step ${cls}"><span class="bub">${k<step?'\u2713':k}</span><span class="nm">${L(n[0],n[1])}</span></div>`
+      + (i<3?`<div class="stepline ${k<step?'fill':''}"></div>`:'');
+  }).join('');
+
+  let body = '';
+  if (step===1){
+    body = `
+    <div class="notice n-info">${I.bolt}<span>${L(
+      f.auto.length+' fields are already known, and each one shows where it came from. Change anything that is wrong \u2014 the change updates your record too.',
+      f.auto.length+' புலங்கள் ஏற்கனவே தெரிந்தவை, ஒவ்வொன்றும் எங்கிருந்து வந்தது எனக் காட்டுகிறது. தவறை மாற்றுங்கள் \u2014 மாற்றம் உங்கள் பதிவையும் புதுப்பிக்கும்.')}</span></div>
+    <div class="pad"><div class="card">
+      <div class="eyebrow" style="margin-bottom:14px">${L('Already known','ஏற்கனவே தெரிந்தவை')}</div>
+      ${f.auto.map(([en,ta,v,src])=>`<div class="field auto">
+        <label><span class="lab">${L(en,ta)}<span class="ta">${L(ta,en)}</span></span>
+          <span class="autobadge">${I.bolt} ${src}</span></label>
+        <input value="${v}" readonly aria-readonly="true"></div>`).join('')}
+      <button class="btn btn-ghost btn-sm" style="width:100%" onclick="toast('${L('Any field can be corrected here, and the correction carries into your CAN record.','ஒவ்வொரு புலமும் இங்கே திருத்தலாம், திருத்தம் உங்கள் CAN பதிவிலும் சேரும்.')}')">${I.edit} ${L('Something is wrong \u2014 edit a field','தவறு உள்ளது \u2014 புலத்தைத் திருத்து')}</button>
+    </div></div>`;
+  }
+  if (step===2){
+    body = `
+    <div class="notice n-warn">${I.alert}<span>${L(
+      'These '+f.you.length+' are the only fields we cannot fill for you.',
+      'உங்களுக்காக நிரப்ப முடியாத '+f.you.length+' புலங்கள் இவை மட்டுமே.')}</span></div>
+    <div class="pad"><div class="card">
+      <div class="eyebrow" style="margin-bottom:14px">${L('You provide','நீங்கள் அளிப்பவை')}</div>
+      ${f.you.map(([en,ta,t,opt],i)=>`<div class="field">
+        <label><span class="lab">${L(en,ta)}<span class="ta">${L(ta,en)}</span> <span class="req">*</span></span></label>
+        ${t==='select'
+          ? `<select onchange="setVal(${i},this.value)"><option value="">${L('Select one','ஒன்றைத் தேர்வு செய்')}</option>${opt.map(o=>`<option ${S.form.values[i]===o?'selected':''}>${o}</option>`).join('')}</select>`
+          : `<input value="${S.form.values[i]||''}" placeholder="${opt||''}" oninput="stash(${i},this.value)">`}
+      </div>`).join('')}
+    </div></div>`;
+  }
+  if (step===3){
+    body = f.docs.length ? `
+    <div class="notice n-info">${I.eye}<span>${L(
+      'I read each document before it goes anywhere, so a dark photograph is caught here instead of ten days later by an officer.',
+      'ஒவ்வொரு ஆவணத்தையும் அனுப்பும் முன் படிக்கிறேன் \u2014 இருட்டான புகைப்படம் இங்கே கண்டறியப்படும், பத்து நாட்கள் கழித்து அதிகாரியால் அல்ல.')}</span></div>
+    ${f.docs.map(([en,ta,hint])=>docBox(en,ta,hint)).join('')}
+    ${S.form.docState==='bad'?`<div class="notice n-bad" style="margin-top:16px">${I.alert}<span>${L(
+      'The image is too dark to read the address line. Take it again in better light. Left as it is, the office would have returned this in ten days.',
+      'முகவரி வரியைப் படிக்க முடியாத அளவு படம் இருட்டாக உள்ளது. நல்ல வெளிச்சத்தில் மீண்டும் எடுங்கள். இப்படியே அனுப்பினால் பத்து நாட்களில் திரும்பி வரும்.')}</span></div>`:''}
+    ${S.form.docState==='good'?`<div class="notice n-ok" style="margin-top:16px">${I.check}<span>${L(
+      'Read and matched. The name, your father\u2019s name and the address on the document agree with the application.',
+      'படிக்கப்பட்டு பொருந்தியது. ஆவணத்தில் உள்ள பெயர், தந்தை பெயர், முகவரி விண்ணப்பத்துடன் ஒத்துப்போகின்றன.')}</span></div>`:''}
+    <div class="notice n-ok" style="margin-top:16px">${I.shield}<span>${L(
+      'Community Certificate TN/CC/2022/CH/009871 attached from your vault. You do not upload it a second time.',
+      'சாதிச் சான்றிதழ் TN/CC/2022/CH/009871 உங்கள் சேமிப்பிலிருந்து இணைக்கப்பட்டது. இரண்டாம் முறை பதிவேற்ற வேண்டியதில்லை.')}</span></div>`
+    : `<div class="notice n-ok">${I.check}<span>${L(
+      'No document needed. Everything this certificate rests on is already verified in your vault.',
+      'ஆவணம் தேவையில்லை. இதற்குத் தேவையான அனைத்தும் உங்கள் சேமிப்பில் சரிபார்க்கப்பட்டுள்ளன.')}</span></div>`;
+  }
+  if (step===4){
+    body = `
+    <div class="notice n-info">${I.eye}<span>${L(
+      'This is exactly what will be issued. Read it against your documents before you submit.',
+      'வழங்கப்படப் போவது இதுவே. சமர்ப்பிக்கும் முன் உங்கள் ஆவணங்களுடன் ஒப்பிட்டுப் படியுங்கள்.')}</span></div>
+    <div class="pad"><div class="card" style="border:1.5px solid #E6D6D5">
+      <div class="eyebrow" style="color:var(--maroon)">${L('Draft, not yet issued','வரைவு, இன்னும் வழங்கப்படவில்லை')}</div>
+      <h3 style="margin:8px 0 14px;font-size:17px;font-weight:600">${L(s.en,s.ta)}</h3>
+      ${f.auto.slice(0,5).map(([en,ta,v])=>`<div class="kv"><span>${L(en,ta)}</span><b>${v}</b></div>`).join('')}
+      ${f.you.map(([en,ta],i)=>`<div class="kv"><span>${L(en,ta)}</span><b>${S.form.values[i]||'\u2014'}</b></div>`).join('')}
+      <div class="kv"><span>${L('Issuing authority','வழங்கும் அதிகாரி')}</span><b>${L('Tahsildar, Mambalam','வட்டாட்சியர், மாம்பலம்')}</b></div>
+      <div class="kv"><span>${L('Due within','காலவரம்பு')}</span><b>${s.sla}</b></div>
+      <div class="kv"><span>${L('Fee','கட்டணம்')}</span><b>${f.fee==='0'?L('No fee','கட்டணமில்லை'):'\u20b9'+f.fee}</b></div>
+    </div></div>
+    <div class="sect"><div class="pad"><div class="card">
+      <div class="eyebrow" style="margin-bottom:12px">${L('Checks that passed','நிறைவேறிய சரிபார்ப்புகள்')}</div>
+      ${[L('The name matches your Aadhaar and your ration card','பெயர் ஆதார் மற்றும் குடும்ப அட்டையுடன் பொருந்துகிறது'),
+         L('The address matches your ration card','முகவரி குடும்ப அட்டையுடன் பொருந்துகிறது'),
+         L('No duplicate application is open on this CAN','இந்த CAN-இல் நகல் விண்ணப்பம் இல்லை'),
+         L('You are eligible for this service today','இன்று இந்தச் சேவைக்கு நீங்கள் தகுதியானவர்')]
+        .map(t=>`<div class="row" style="padding:8px 0">
+          <span class="ico" style="width:26px;height:26px;border-radius:9px;background:var(--ok-bg);color:var(--ok)">${I.check}</span>
+          <span style="font-size:12.5px;font-weight:500">${t}</span></div>`).join('')}
+    </div></div></div>`;
+  }
+
+  const missing = step===2 && f.you.some((x,i)=>!S.form.values[i]);
+  const docBlocked = step===3 && f.docs.length && S.form.docState!=='good';
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L(s.en,s.ta)}</h1>
+    <div class="sub">${L(s.ta,s.en)} \u00b7 ${s.tier} \u00b7 ${L('due within','காலவரம்பு')} ${s.sla}</div>
+  </div>
+  <div class="steps">${bars}</div>
+  <div style="height:20px"></div>
+  ${body}
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" ${missing||docBlocked?'disabled':''} onclick="${step<4?'stepNext()':"submitApp('"+id+"')"}">
+      ${step<4?L('Next step','அடுத்த படி')+' '+I.arrowr : L('Submit the application','விண்ணப்பத்தைச் சமர்ப்பி')+' '+I.check}</button>
+    ${missing?`<p class="tiny" style="text-align:center;margin-top:10px">${L('Fill the fields above to carry on.','தொடர மேலுள்ள புலங்களை நிரப்புங்கள்.')}</p>`:''}
+    ${docBlocked?`<p class="tiny" style="text-align:center;margin-top:10px">${L('Upload the document and let the check pass.','ஆவணத்தைப் பதிவேற்றி சரிபார்ப்பை முடியுங்கள்.')}</p>`:''}
+    ${step>1?`<button class="btn btn-ghost" style="margin-top:10px" onclick="stepBack()">${L('Previous step','முந்தைய படி')}</button>`:''}
+  </div></div>`;
+}
+function docBox(en,ta,hint){
+  const st = S.form.docState;
+  if (st==='reading') return `<div class="uploadbox"><div class="cl">${I.eye}</div>
+    <h4>${L('Reading the document','ஆவணத்தைப் படிக்கிறேன்')}\u2026</h4>
+    <p>${L('Checking the name and address against your application','பெயரையும் முகவரியையும் விண்ணப்பத்துடன் ஒப்பிடுகிறேன்')}</p></div>`;
+  if (st==='good') return `<div class="uploadbox ok"><div class="cl" style="background:var(--ok-bg)">${I.check}</div>
+    <h4>${L(en,ta)} \u2014 ${L('verified','சரிபார்க்கப்பட்டது')}</h4>
+    <p>${L('Legible, and the details agree','தெளிவானது, விவரங்கள் பொருந்துகின்றன')}</p></div>`;
+  const label = st==='bad' ? L('Take it again','மீண்டும் எடுங்கள்') : L('Photograph it or choose a file','புகைப்படம் எடுங்கள் அல்லது கோப்பைத் தேர்வு செய்யுங்கள்');
+  return `<div class="uploadbox" onclick="uploadDoc()" style="cursor:pointer;${st==='bad'?'border-color:#E9B8BE;background:#FEF7F8':''}">
+    <div class="cl">${st==='bad'?I.camera:I.cloud}</div>
+    <h4>${L(en,ta)}</h4><p>${hint} \u00b7 ${label}</p></div>`;
+}
+function uploadDoc(){
+  S.form.attempts++; S.form.docState='reading'; render();
+  setTimeout(function(){
+    S.form.docState = S.form.attempts===1 ? 'bad' : 'good';
+    render();
+    if (S.form.docState==='good') toast(L('Read and matched.','படிக்கப்பட்டு பொருந்தியது.'));
+  }, 1200);
+}
+function stash(i,v){ S.form.values[i]=v; const b=document.getElementById('nextbtn'); if(b) b.disabled=false; }
+function setVal(i,v){ S.form.values[i]=v; render(); }
+function stepNext(){
+  const f = defaultForm(S.screen.split(':')[1]);
+  if (S.form.step===2 && f.you.some((x,i)=>!S.form.values[i])) { toast(L('Fill the fields above first.','முதலில் மேலுள்ள புலங்களை நிரப்புங்கள்.')); return; }
+  S.form.step = Math.min(4, S.form.step+1); render(); scrollTop();
+}
+function stepBack(){ S.form.step = Math.max(1, S.form.step-1); render(); scrollTop(); }
+function submitApp(id){ go('done:'+id); }
+
+function scDone(id){
+  const s = findService(id) || {en:'Certificate', ta:'சான்றிதழ்', sla:'15 days'};
+  const f = defaultForm(id);
+  const num = 'TN-2026-' + id.slice(0,2).toUpperCase() + '-' + (4000 + Math.floor(Math.random()*5000));
+  return `
+  <div class="hdr-dark">
+    <div class="eyebrow">${L('Submitted','சமர்ப்பிக்கப்பட்டது')}</div>
+    <h1 style="margin-top:10px">${L('It is with the office now','இப்போது அலுவலகத்தில் உள்ளது')}</h1>
+    <div class="sub">${L(s.en,s.ta)} \u00b7 ${num}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <div class="kv"><span>${L('Application number','விண்ணப்ப எண்')}</span><b>${num}</b></div>
+    <div class="kv"><span>${L('Fee','கட்டணம்')}</span><b>${f.fee==='0'?L('No fee','கட்டணமில்லை'):'\u20b9'+f.fee+' \u00b7 UPI'}</b></div>
+    <div class="kv"><span>${L('Now with','தற்போது')}</span><b>${L('VAO, Mambalam','கிராம நிர்வாக அதிகாரி, மாம்பலம்')}</b></div>
+    <div class="kv"><span>${L('Due within','காலவரம்பு')}</span><b>${s.sla}</b></div>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('What happens next','அடுத்து என்ன நடக்கும்')}</div>
+    <div class="timeline">
+      <div class="tl done"><h4>${L('Filed and paid','தாக்கல் செய்யப்பட்டு கட்டணம் செலுத்தப்பட்டது')}</h4>
+        <p>${L('Just now, from this app','இப்போது, இந்தச் செயலியிலிருந்து')}</p></div>
+      <div class="tl now"><h4>${L('Field verification','கள சரிபார்ப்பு')}</h4>
+        <p>${L('The VAO checks residence. You do not need to go anywhere.','VAO வதிவிடத்தைச் சரிபார்ப்பார். நீங்கள் எங்கும் செல்ல வேண்டியதில்லை.')}</p></div>
+      <div class="tl"><h4>${L('Revenue Inspector reviews','வருவாய் ஆய்வர் பரிசீலனை')}</h4>
+        <p>${L('An assembled file, with the document checks already summarised','ஆவணச் சரிபார்ப்புகள் சுருக்கமாகச் சேர்க்கப்பட்ட கோப்பு')}</p></div>
+      <div class="tl"><h4>${L('Tahsildar signs','வட்டாட்சியர் கையொப்பம்')}</h4>
+        <p>${L('The signed certificate lands in your vault, on WhatsApp and here','கையொப்பமிட்ட சான்றிதழ் சேமிப்பிலும், WhatsApp-இலும், இங்கேயும் வரும்')}</p></div>
+    </div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="go('apps')">${L('Track it','கண்காணி')} ${I.arrowr}</button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="go('home')">${L('Back to home','முகப்புக்குச் செல்')}</button>
+  </div></div>`;
+}
+
+/* ============================================================
+   applications
+   ============================================================ */
+function scApps(){
+  const f = S.filter.apps;
+  const m = {all:()=>true, action:a=>a.status==='returned', open:a=>['submitted','review','pending'].includes(a.status),
+    approved:a=>a.status==='approved', closed:a=>a.status==='rejected'};
+  const list = APPS.filter(m[f]||m.all);
+  const n = {all:APPS.length, action:APPS.filter(m.action).length, open:APPS.filter(m.open).length,
+    approved:APPS.filter(m.approved).length, closed:APPS.filter(m.closed).length};
+  return `
+  <div class="hdr-dark">
+    <div class="eyebrow">${L('The whole of life','வாழ்நாள் முழுவதும்')}</div>
+    <h1>${L('My applications','என் விண்ணப்பங்கள்')}</h1>
+    <div class="sub">${L('Every channel, one history \u2014 app, WhatsApp, counter, telephone','அனைத்து வழிகள், ஒரே வரலாறு \u2014 செயலி, WhatsApp, மையம், தொலைபேசி')}</div>
+  </div>
+  ${n.action?`<div class="notice n-bad" style="margin-top:20px">${I.alert}<span>${L(
+    n.action+' application needs one correction from you. It stays on the same number \u2014 you are not starting again.',
+    n.action+' விண்ணப்பத்தில் ஒரு திருத்தம் தேவை. அதே எண்ணில் தொடரும் \u2014 மீண்டும் தொடங்க வேண்டியதில்லை.')}</span></div>`:''}
+  <div class="chips" style="margin-top:${n.action?'0':'20px'}">
+    ${[['all','All','அனைத்தும்'],['action','Needs you','நடவடிக்கை'],['open','In progress','நடைபெறுவது'],
+       ['approved','Approved','அனுமதிக்கப்பட்டது'],['closed','Not admissible','ஏற்கப்படவில்லை']]
+      .map(([k,en,ta])=>`<button class="chip ${f===k?'on':''}" onclick="setF('apps','${k}')">${L(en,ta)} \u00b7 ${n[k]}</button>`).join('')}
+  </div>
+  <div class="list" style="margin-top:16px">${list.length?list.map(appCard).join('')
+    :`<div class="card"><p class="tiny" style="margin:0">${L('Nothing here, which is good news.','இங்கு எதுவும் இல்லை \u2014 அது நல்ல செய்தி.')}</p></div>`}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="row"><span class="ico" style="background:var(--info-bg);color:var(--info)">${I.globe}</span>
+      <div class="grow"><h4 style="margin:0;font-size:13.5px;font-weight:600">${L('Started somewhere else?','வேறு இடத்தில் தொடங்கினீர்களா?')}</h4>
+        <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3)">${L('A form begun on WhatsApp or at a counter continues here, on the same number and the same draft.','WhatsApp-இலோ மையத்திலோ தொடங்கிய படிவம் இங்கே அதே எண்ணில், அதே வரைவில் தொடரும்.')}</p></div></div>
+  </div></div></div>`;
+}
+function scApp(id){
+  const a = APPS.find(x=>x.id===id) || APPS[0];
+  const st = STAT[a.status];
+  const stages = a.status==='rejected'
+    ? [['Filed','தாக்கல்','done'],['Verified','சரிபார்க்கப்பட்டது','done'],['Not admissible','ஏற்கத்தக்கதல்ல','now']]
+    : a.status==='approved'
+    ? [['Filed','தாக்கல்','done'],['Field verification','கள சரிபார்ப்பு','done'],['Reviewed','பரிசீலனை','done'],['Signed and issued','கையொப்பம், வழங்கல்','done']]
+    : a.status==='returned'
+    ? [['Filed','தாக்கல்','done'],['Document audit','ஆவணச் சரிபார்ப்பு','done'],['Returned to you','உங்களுக்குத் திரும்பியது','now'],['Back for review','மீண்டும் பரிசீலனை','']]
+    : [['Filed','தாக்கல்','done'],['Field verification','கள சரிபார்ப்பு',a.pct>40?'done':'now'],
+       ['Revenue Inspector','வருவாய் ஆய்வர்',a.pct>40?'now':''],['Tahsildar signs','வட்டாட்சியர் கையொப்பம்','']];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L(a.en,a.ta)}</h1>
+    <div class="sub">${a.id} \u00b7 ${L('filed on','தாக்கல்')} ${a.applied} \u00b7 ${L('via','வழி')} ${a.ch}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div class="grow"><div class="eyebrow">${L('Right now','தற்போது')}</div>
+        <h3 style="margin:6px 0 0;font-size:15.5px;font-weight:600;line-height:1.35">${L(a.holder.en,a.holder.ta)}</h3></div>
+      <span class="tag ${st.cls}"><i class="dot"></i>${L(st.en,st.ta)}</span></div>
+    ${a.status==='approved'||a.status==='rejected'?'':`<div class="bar"><i style="width:${a.pct}%"></i></div>`}
+  </div></div></div>
+  ${a.status==='returned'?`
+  <div class="sect"><div class="pad"><div class="card" style="border:1.5px solid #F0CDD2;background:#FFFBFB">
+    <div class="eyebrow" style="color:var(--bad)">${L('Why it came back','ஏன் திரும்பியது')}</div>
+    <p style="margin:9px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2)">${L(a.why.en,a.why.ta)}</p>
+    <div class="notice n-ok" style="margin:14px 0 0">${I.check}<span>${L(
+      'You do not need a new application, a new CAN or a second fee. Correct the field and it moves on under '+a.id+'.',
+      'புதிய விண்ணப்பம், புதிய CAN, இரண்டாம் கட்டணம் தேவையில்லை. புலத்தைத் திருத்தினால் '+a.id+' எண்ணிலேயே தொடரும்.')}</span></div>
+    <button class="btn" style="margin-top:14px" onclick="go('fix:${a.id}')">${I.edit} ${L('Correct it in place','இடத்திலேயே திருத்து')}</button>
+  </div></div></div>`:''}
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('Where it has been','எங்கெங்கு சென்றது')}</div>
+    <div class="timeline">${stages.map(([en,ta,c])=>`<div class="tl ${c}">
+      <h4>${L(en,ta)}</h4>
+      <p>${c==='done'?L('Completed','முடிந்தது'):c==='now'?L('Here now','இப்போது இங்கே'):L('Not reached yet','இன்னும் வரவில்லை')}</p></div>`).join('')}</div>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:12px">${L('Record','பதிவு')}</div>
+    <div class="kv"><span>${L('Channel it came from','வந்த வழி')}</span><b>${a.ch}</b></div>
+    <div class="kv"><span>${L('Citizen Access Number','குடிமகன் அணுகல் எண்')}</span><b>${ME.can}</b></div>
+    <div class="kv"><span>${L('Fee','கட்டணம்')}</span><b>\u20b960 ${L('paid','செலுத்தப்பட்டது')}</b></div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    ${a.status==='approved'?`<button class="btn" onclick="dl('${L(a.en,a.ta)}')">${I.dl} ${L('Download the certificate','சான்றிதழைப் பதிவிறக்கு')}</button>`:''}
+    ${a.status==='rejected'?`<button class="btn" onclick="go('apply:${a.svc}')">${L('Apply again with the right documents','சரியான ஆவணங்களுடன் மீண்டும் விண்ணப்பி')} ${I.arrowr}</button>`:''}
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="go('grievance')">${I.mega} ${L('Raise a grievance about this','இதுபற்றி புகார் அளி')}</button>
+  </div></div>`;
+}
+function scFix(id){
+  const a = APPS.find(x=>x.id===id) || APPS[0];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('Correct one field','ஒரு புலத்தைத் திருத்து')}</h1>
+    <div class="sub">${a.id} \u00b7 ${L('the number does not change','எண் மாறாது')}</div>
+  </div>
+  <div class="notice n-warn" style="margin-top:20px">${I.alert}<span>${L(
+    'The old system made you edit your CAN record separately, then blocked a fresh application because this one was still open. That dead end is gone.',
+    'பழைய முறையில் CAN பதிவைத் தனியே திருத்திய பின், இது நிலுவையில் இருப்பதால் புதிய விண்ணப்பம் தடுக்கப்படும். அந்த முட்டுச்சந்து இப்போது இல்லை.')}</span></div>
+  <div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('The field in question','சம்பந்தப்பட்ட புலம்')}</div>
+    <div class="field">
+      <label><span class="lab">${L('Father\u2019s name','தந்தை பெயர்')}<span class="ta">${L('தந்தை பெயர்','Father\u2019s name')}</span></span>
+        <span class="autobadge" style="color:var(--bad)">${I.alert} ${L('does not match','பொருந்தவில்லை')}</span></label>
+      <input id="fixfield" value="Suresh Kumar S" style="border-color:#E9B8BE;background:#FEF7F8"></div>
+    <div class="notice n-info" style="margin:0">${I.eye}<span>${L(
+      'Your ration card reads "Suresh Kumar". Use the document\u2019s spelling and the mismatch disappears.',
+      'உங்கள் குடும்ப அட்டையில் "Suresh Kumar" உள்ளது. ஆவணத்தின் எழுத்துக்களைப் பயன்படுத்தினால் வேறுபாடு நீங்கும்.')}</span></div>
+    <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px" onclick="fixField()">${I.check} ${L('Use "Suresh Kumar"','"Suresh Kumar" பயன்படுத்து')}</button>
+  </div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:12px">${L('What this correction also does','இந்தத் திருத்தம் வேறு என்ன செய்யும்')}</div>
+    ${[L('Updates your CAN record, so no future form repeats the error','உங்கள் CAN பதிவைப் புதுப்பிக்கும், இனி எந்தப் படிவமும் அதே தவறைச் செய்யாது'),
+       L('Keeps '+a.id+' and the fee you already paid','ஏற்கனவே செலுத்திய கட்டணத்துடன் '+a.id+' தொடரும்'),
+       L('Goes straight back to the officer who raised the query','கேள்வி எழுப்பிய அதிகாரிக்கே நேராகத் திரும்பும்'),
+       L('Asks for a one-time password, because a submitted form is being changed','சமர்ப்பித்த படிவம் மாறுவதால் ஒரு முறை கடவுச்சொல் கேட்கும்')]
+      .map(t=>`<div class="row" style="padding:8px 0">
+        <span class="ico" style="width:26px;height:26px;border-radius:9px;background:var(--ok-bg);color:var(--ok)">${I.check}</span>
+        <span style="font-size:12.5px;font-weight:500">${t}</span></div>`).join('')}
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="resubmit('${a.id}')">${I.lock} ${L('Verify with OTP and resubmit','OTP மூலம் சரிபார்த்து மீண்டும் சமர்ப்பி')}</button>
+  </div></div>`;
+}
+function fixField(){ const el=document.getElementById('fixfield'); if(el){el.value='Suresh Kumar'; el.style.borderColor='#B6E3CA'; el.style.background='#F2FBF6';}
+  toast(L('Using the spelling on your ration card.','குடும்ப அட்டையின் எழுத்துக்கள் பயன்படுத்தப்படுகிறது.')); }
+function resubmit(id){
+  const a = APPS.find(x=>x.id===id);
+  if (a){ a.status='review'; a.pct=72; a.holder={en:'Back with the Revenue Inspector, corrected',ta:'திருத்தப்பட்டு வருவாய் ஆய்வரிடம் திரும்பியது'}; delete a.why; }
+  toast(L('Corrected and resubmitted under the same number.','அதே எண்ணில் திருத்தப்பட்டு மீண்டும் சமர்ப்பிக்கப்பட்டது.'));
+  S.stack = ['home','apps']; go('app:'+id);
+}
+function scWindow(id){
+  const a = APPS.find(x=>x.id===id) || APPS[3];
+  const cls = {ok:'t-ok', now:'t-warn', wait:'t-mute'};
+  const lbl = {ok:['Cleared','அனுமதி'], now:['In progress','நடைபெறுகிறது'], wait:['Queued','வரிசையில்']};
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L(a.en,a.ta)}</h1>
+    <div class="sub">${a.id} \u00b7 ${L('one number, six departments','ஒரே எண், ஆறு துறைகள்')}</div>
+  </div>
+  <div class="notice n-info" style="margin-top:20px">${I.bolt}<span>${L(
+    'All six were asked at the same time, not one after another. You are not the courier between them.',
+    'ஆறு துறைகளுக்கும் ஒரே நேரத்தில் கேட்கப்பட்டது, ஒன்றன்பின் ஒன்றல்ல. அவற்றுக்கு இடையே ஓடுபவர் நீங்கள் அல்ல.')}</span></div>
+  <div class="pad"><div class="card">
+    <div class="row" style="margin-bottom:6px;align-items:flex-start">
+      <div class="grow"><div class="eyebrow">${L('Progress','முன்னேற்றம்')}</div>
+        <h3 style="margin:6px 0 0;font-size:16px;font-weight:600">${L('Four of six cleared','ஆறில் நான்கு அனுமதி')}</h3></div>
+      <span class="tag t-warn"><i class="dot"></i>${L('Under review','பரிசீலனையில்')}</span></div>
+    <div class="bar"><i style="width:66%"></i></div>
+    <div style="margin-top:18px">${WINDOW_DEPTS.map(d=>`<div class="deptrow">
+      <span class="ico" style="width:34px;height:34px;border-radius:11px;background:${d.s==='ok'?'var(--ok-bg)':d.s==='now'?'var(--warn-bg)':'#F1F3F7'};color:${d.s==='ok'?'var(--ok)':d.s==='now'?'var(--warn)':'#8B93A1'}">${d.s==='ok'?I.check:I.clock}</span>
+      <span class="nmw"><h5>${L(d.en,d.ta)}</h5><p>${L(d.d.en,d.d.ta)}</p></span>
+      <span class="tag ${cls[d.s]}">${L(lbl[d.s][0],lbl[d.s][1])}</span></div>`).join('')}</div>
+  </div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:12px">${L('Field inspection','கள ஆய்வு')}</div>
+    <div class="row"><span class="ico" style="background:var(--info-bg);color:var(--info)">${I.pin}</span>
+      <div class="grow"><h4 style="margin:0;font-size:13.5px;font-weight:600">${L('Geo-tagged, done on a device','இடம் குறிக்கப்பட்டு, சாதனத்தில் முடிந்தது')}</h4>
+        <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3)">${L('The Revenue and Fire inspections went straight into the shared file. No paper travelled.','வருவாய், தீயணைப்பு ஆய்வுகள் நேரடியாகப் பொதுக் கோப்பில் சேர்ந்தன. காகிதம் நகரவில்லை.')}</p></div></div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn btn-ghost" onclick="go('grievance')">${I.mega} ${L('The Pollution Board is late \u2014 raise it','மாசுக் கட்டுப்பாட்டு வாரியம் தாமதம் \u2014 புகார் அளி')}</button>
+  </div></div>`;
+}
+
+/* ============================================================
+   the agent: life events and plans
+   ============================================================ */
+function scAgent(){
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('What happened?','என்ன நடந்தது?')}</h1>
+    <div class="sub">${L('Say it plainly, in Tamil or English. Do not go looking for a department.','தமிழிலோ ஆங்கிலத்திலோ எளிமையாகச் சொல்லுங்கள். துறையைத் தேட வேண்டாம்.')}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <textarea id="lifebox" rows="3" placeholder="${L('For example: my sister is joining Class 11 and the school is asking for an income certificate','எடுத்துக்காட்டு: என் சகோதரி 11ஆம் வகுப்பில் சேர்கிறாள், பள்ளி வருமானச் சான்றிதழ் கேட்கிறது')}"
+      style="width:100%;border:0;background:none;resize:none;font-size:14.5px;line-height:1.55;padding:4px 0"></textarea>
+    <div class="row" style="border-top:1px solid var(--line);padding-top:12px;margin-top:6px">
+      <button class="ico" style="background:#F5F7FA;color:var(--maroon)" aria-label="${L('Speak','பேசுங்கள்')}" onclick="toast('${L('Listening in Tamil\u2026','தமிழில் கேட்கிறேன்\u2026')}')">${I.mic}</button>
+      <span class="grow tiny">${L('Or speak \u2014 Tamil voice input','அல்லது பேசுங்கள் \u2014 தமிழ் குரல் உள்ளீடு')}</span>
+      <button class="btn btn-sm" onclick="analyse()">${L('Find the services','சேவைகளைக் கண்டுபிடி')}</button>
+    </div>
+  </div></div></div>
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Or pick a common one','அல்லது வழக்கமான ஒன்றைத் தேர்வு செய்யுங்கள்')}</h2></div>
+    <div class="list">${EVENTS.map(e=>`<button class="lifebtn" onclick="go('plan:${e.id}')">
+      <span class="em">${e.em}</span>
+      <span class="grow"><h4>${L(e.en,e.ta)}</h4><p>${L(e.n.en,e.n.ta)}</p></span>
+      <span class="arw">${I.chev}</span></button>`).join('')}</div>
+  </div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="row"><span class="ico" style="background:var(--info-bg);color:var(--info)">${I.users}</span>
+      <div class="grow"><h4 style="margin:0;font-size:13.5px;font-weight:600">${L('It can be about someone else','வேறொருவரைப் பற்றியதாகவும் இருக்கலாம்')}</h4>
+        <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3)">${L('Your father, your sister, your child \u2014 with their consent on record.','உங்கள் தந்தை, சகோதரி, குழந்தை \u2014 அவர்களின் ஒப்புதல் பதிவுடன்.')}</p></div>
+      <span style="width:16px;height:16px;stroke:var(--ink-3);stroke-width:2">${I.chev}</span></div>
+  </div></div></div>`;
+}
+function analyse(){
+  const el = document.getElementById('lifebox');
+  const v = el ? el.value : '';
+  if (!v.trim()){ toast(L('Tell me what happened, or pick one below.','என்ன நடந்தது சொல்லுங்கள், அல்லது கீழே ஒன்றைத் தேர்வு செய்யுங்கள்.')); return; }
+  const t = v.toLowerCase();
+  const pick = /marri|wed|திருமண/.test(t) ? 'marriage'
+    : /born|baby|child|delivery|பிறந்|குழந்தை/.test(t) ? 'birth'
+    : /died|death|passed|expired|இறந்|மரண/.test(t) ? 'death'
+    : /college|school|admission|class|கல்லூரி|பள்ளி|வகுப்/.test(t) ? 'college'
+    : /mov|shift|address|relocat|இடம்|முகவரி/.test(t) ? 'move'
+    : /business|shop|outlet|start|licence|தொழில்|கடை/.test(t) ? 'biz' : 'college';
+  go('plan:'+pick);
+}
+function scPlan(id){
+  const p = PLANS[id] || PLANS.college;
+  const ev = EVENTS.find(e=>e.id===id) || EVENTS[3];
+  const W = {now:['Start now','இப்போது தொடங்கு','t-bad'], after:['After the one above','மேலுள்ளதற்குப் பின்','t-warn'], later:['Later','பின்னர்','t-mute']};
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${ev.em} ${L(ev.en,ev.ta)}</h1>
+    <div class="sub">${L('My plan for you','உங்களுக்கான என் திட்டம்')} \u00b7 ${p.items.length} ${L('steps','படிகள்')}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card" style="border:1.5px solid #CFE7DA;background:#F5FCF8">
+    <div class="row" style="align-items:flex-start">
+      <span class="ico" style="background:#fff;color:var(--ok)">${I.bolt}</span>
+      <div class="grow"><div class="eyebrow" style="color:var(--ok)">${L('Reading your situation','உங்கள் நிலையைப் படித்தேன்')}</div>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.7;color:#20573D">${L(p.sum.en,p.sum.ta)}</p></div>
+    </div>
+  </div></div></div>
+  <div class="list" style="margin-top:16px">${p.items.map((it,i)=>{
+    const w = W[it.when];
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="ico" style="background:#F3F5F9;color:var(--ink-2);font-weight:700;font-size:13px">${i+1}</span>
+        <span class="tag ${w[2]}">${L(w[0],w[1])}</span>
+      </div>
+      <h4 style="margin:12px 0 0;font-size:14.5px;font-weight:600;line-height:1.35">${L(it.en,it.ta)}</h4>
+      <div class="tiny" style="margin-top:3px">${L(it.ta,it.en)}</div>
+      ${it.note?`<p style="margin:12px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2)">${L(it.note.en,it.note.ta)}</p>`:''}
+      <div style="margin-top:14px">
+        <div class="eyebrow" style="color:var(--info)">${L('Filled for you','நிரப்பப்படுவன')} \u00b7 ${it.auto.length}</div>
+        <div class="chipset">${it.auto.map(x=>`<span class="mini auto">${x}</span>`).join('')}</div>
+      </div>
+      ${it.you.length?`<div style="margin-top:12px">
+        <div class="eyebrow">${L('You type','நீங்கள் தட்டச்சு செய்வன')} \u00b7 ${it.you.length}</div>
+        <div class="chipset">${it.you.map(x=>`<span class="mini you">${x}</span>`).join('')}</div></div>`:''}
+      ${it.svc
+        ? `<button class="btn btn-ghost" style="margin-top:14px" onclick="go('apply:${it.svc}')">${L('Open this form','இந்தப் படிவத்தைத் திற')} ${I.arrowr}</button>`
+        : `<div class="notice n-ok" style="margin:14px 0 0">${I.clock}<span>${L('I will start this myself when its turn comes. Nothing for you to remember.','அதன் நேரம் வரும்போது நானே தொடங்குவேன். நீங்கள் நினைவில் வைக்க வேண்டியதில்லை.')}</span></div>`}
+    </div>`;}).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="acceptPlan()">${I.check} ${L('Accept this plan','இந்தத் திட்டத்தை ஏற்கிறேன்')}</button>
+    <p class="tiny" style="text-align:center;margin-top:10px">${L('You keep control \u2014 I ask before every submission.','கட்டுப்பாடு உங்களிடமே \u2014 ஒவ்வொரு சமர்ப்பிப்புக்கும் முன் கேட்பேன்.')}</p>
+  </div></div>`;
+}
+function acceptPlan(){ toast(L('Plan accepted. I will keep the chained steps moving.','திட்டம் ஏற்கப்பட்டது. தொடர் படிகளை நான் நகர்த்துவேன்.')); go('activity'); }
+
+function scActivity(){
+  const f = S.filter.act;
+  const list = ACTS.filter(a => f==='all' || a.k===f);
+  const n = {all:ACTS.length, attention:ACTS.filter(a=>a.k==='attention').length,
+    pending:ACTS.filter(a=>a.k==='pending').length, done:ACTS.filter(a=>a.k==='done').length};
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('What I did for you','நான் செய்தவை')}</h1>
+    <div class="sub">${ACTS.length} ${L('actions, every one logged and reversible','செயல்கள், ஒவ்வொன்றும் பதிவு செய்யப்பட்டு திரும்பப் பெறக்கூடியது')}</div>
+  </div>
+  <div class="chips" style="margin-top:20px">
+    ${[['all','All','அனைத்தும்'],['attention','Needs you','நடவடிக்கை'],['pending','Watching','கவனிக்கிறேன்'],['done','Done','முடிந்தது']]
+      .map(([k,en,ta])=>`<button class="chip ${f===k?'on':''}" onclick="setF('act','${k}')">${L(en,ta)} \u00b7 ${n[k]}</button>`).join('')}
+  </div>
+  <div class="list" style="margin-top:16px">${list.map(actCard).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">${L('The line I do not cross','நான் கடக்காத எல்லை')}</div>
+    <p style="margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)">${L(
+      'I gather, check and draft. An officer decides and signs. The one exception is a benefit the State Family Database can verify outright, and even then the approval is recorded against a rule you can read.',
+      'நான் சேகரிக்கிறேன், சரிபார்க்கிறேன், வரைவு தயாரிக்கிறேன். அதிகாரி முடிவு செய்து கையொப்பமிடுகிறார். ஒரே விதிவிலக்கு: தரவுத்தளத்தால் முழுமையாகச் சரிபார்க்கக்கூடிய பயன் \u2014 அப்போதும் அனுமதி ஒரு விதியின் பேரிலேயே பதிவாகும்.')}</p>
+  </div></div></div>`;
+}
+
+/* ============================================================
+   vault, household
+   ============================================================ */
+function scVault(){
+  return `
+  <div class="hdr-dark">
+    <div class="eyebrow">${L('Digital vault','மின்னாவணச் சேமிப்பு')}</div>
+    <h1>${L('My documents','என் ஆவணங்கள்')}</h1>
+    <div class="sub">${L('Seven held, each verified against the department that issued it','ஏழு ஆவணங்கள், ஒவ்வொன்றும் வழங்கிய துறையால் சரிபார்க்கப்பட்டது')}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="idcard">
+    <div class="shield">${I.shield}</div>
+    <div><div class="lbl">${L('Citizen Access Number','குடிமகன் அணுகல் எண்')}</div>
+      <div class="nm">${L(ME.name,ME.nameTa)}</div></div>
+    <div class="grid2">
+      <div><div class="lbl">CAN</div><div class="val">${ME.can}</div></div>
+      <div><div class="lbl">${L('District','மாவட்டம்')}</div><div class="val">${ME.district}</div></div>
+    </div>
+    <div class="qr">${I.qr}</div>
+  </div></div>
+  <div class="notice n-warn" style="margin-top:20px">${I.clock}<span>
+    <b>${L('Community Certificate expires on 14 October.','சாதிச் சான்றிதழ் அக்டோபர் 14 காலாவதி.')}</b><br>
+    <button class="link" style="margin-top:4px;font-weight:600;color:#8A5504" onclick="go('apply:community')">${L('Start the renewal, pre-filled','நிரப்பப்பட்ட புதுப்பித்தலைத் தொடங்கு')} \u2192</button></span></div>
+  <div class="notice n-bad">${I.alert}<span>
+    <b>${L('Income Certificate has expired.','வருமானச் சான்றிதழ் காலாவதியானது.')}</b><br>
+    <button class="link" style="margin-top:4px;font-weight:600;color:#98202F" onclick="go('apply:income')">${L('Apply again \u2014 six fields are already known','மீண்டும் விண்ணப்பி \u2014 ஆறு புலங்கள் தெரிந்தவை')} \u2192</button></span></div>
+  ${DOCS.map(g=>`
+  <div class="sect">
+    <div class="sect-h"><h2>${L(g.grp,g.grpTa)}</h2><span class="tiny">${g.items.length}</span></div>
+    <div class="list">${g.items.map(d=>{
+      const t = d.state==='active'?['t-ok','Valid','செல்லுபடி']:d.state==='expiring'?['t-warn','Expiring','காலாவதியாகிறது']:['t-bad','Expired','காலாவதி'];
+      return `<div class="docrow">
+        <div class="row">
+          <span class="ico" style="background:#F3F5F9;color:var(--ink-2)">${I[d.ic]}</span>
+          <div class="grow"><h4 style="margin:0;font-size:14px;font-weight:600">${L(d.en,d.ta)}</h4>
+            <div class="tiny" style="margin-top:2px">${L(d.ta,d.en)}</div>
+            <div class="tiny" style="margin-top:4px">${L(d.issued.en,d.issued.ta)}</div></div>
+          <span class="tag ${t[0]}">${L(t[1],t[2])}</span>
+        </div>
+        <div class="unlocks">${I.shield}<span><b>${L('Unlocks','இது திறக்கும்')}:</b> ${L(d.unlocks.en,d.unlocks.ta)}</span></div>
+        <div class="docacts">
+          <button onclick="toast('${L('Opening a masked view.','மறைக்கப்பட்ட பார்வை திறக்கிறது.')}')">${I.eye} ${L('View','பார்')}</button>
+          <button onclick="toast('${L('Shared with the sensitive fields masked.','முக்கியப் புலங்கள் மறைக்கப்பட்டு பங்கிடப்பட்டது.')}')">${I.share} ${L('Share','பங்கிடு')}</button>
+          <button onclick="toast('${L('The renewal opens pre-filled from this document.','இந்த ஆவணத்திலிருந்து நிரப்பப்பட்ட புதுப்பித்தல் திறக்கும்.')}')">${I.renew} ${L('Renew','புதுப்பி')}</button>
+        </div>
+      </div>`;}).join('')}</div>
+  </div>`).join('')}
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="row"><span class="ico" style="background:var(--ok-bg);color:var(--ok)">${I.shield}</span>
+      <div class="grow"><h4 style="margin:0;font-size:13.5px;font-weight:600">${L('Anyone you show it to can verify it','நீங்கள் காட்டுபவர் யாரும் சரிபார்க்கலாம்')}</h4>
+        <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3)">${L('A certificate issued long before this app still verifies on the reference number you already hold.','இந்தச் செயலிக்கு முன்பே வழங்கப்பட்ட சான்றிதழும், உங்களிடம் உள்ள அதே குறிப்பு எண்ணில் சரிபார்க்கப்படும்.')}</p></div></div>
+  </div></div></div>`;
+}
+function scFamily(){
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><h1 style="margin-top:14px">${L('My household','என் குடும்பம்')}</h1>
+        <div class="sub">${FAMILY.length} ${L('members, linked through your ration card','உறுப்பினர்கள், குடும்ப அட்டை வழியாக இணைக்கப்பட்டவர்கள்')}</div></div>
+      <button class="bell" onclick="toast('${L('A member is added with their consent and an OTP.','ஒப்புதலும் OTP-யும் இருந்தால் உறுப்பினர் சேர்க்கப்படுவார்.')}')" aria-label="${L('Add','சேர்')}">${I.plus}</button>
+    </div>
+  </div>
+  <div class="notice n-info" style="margin-top:20px">${I.users}<span>${L(
+    'One person can carry out the household\u2019s business. Two members here have something waiting for them.',
+    'ஒருவரே குடும்பத்தின் பணிகளைச் செய்யலாம். இங்கே இருவருக்கு ஏதோ காத்திருக்கிறது.')}</span></div>
+  <div class="list">${FAMILY.map(m=>`<button class="appcard" onclick="go('member:${m.id}')">
+    <div class="row">
+      <span class="ico" style="background:#EFF3F9;color:#3C4B63;font-weight:700;font-size:13px">${m.ini}</span>
+      <div class="grow">
+        <div class="row" style="gap:8px"><h4>${L(m.name,m.nameTa)}</h4><span class="tag t-mute">${L(m.rel,m.relTa)}</span></div>
+        <div class="meta">${m.line}</div>
+        <div class="tiny" style="margin-top:6px">${m.docs} ${L('documents','ஆவணங்கள்')}${m.apps?' \u00b7 '+m.apps+' '+L('in progress','நடைபெறுவது'):''}</div>
+      </div>
+      <span style="width:16px;height:16px;stroke:var(--ink-3);stroke-width:2">${I.chev}</span>
+    </div>
+    ${m.flag?`<div class="notice n-ok" style="margin:12px 0 0">${I.bulb}<span>${L(m.flag.en,m.flag.ta)}</span></div>`:''}
+  </button>`).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">${L('Consent','ஒப்புதல்')}</div>
+    <p style="margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)">${L(
+      'You can see a member\u2019s applications because they granted it, and every look is written into their own history. Consent can be withdrawn at any time, by them or by you.',
+      'அவர்கள் ஒப்புதல் அளித்ததால் மட்டுமே நீங்கள் அவர்களின் விண்ணப்பங்களைப் பார்க்கிறீர்கள், ஒவ்வொரு பார்வையும் அவர்களின் வரலாற்றில் பதிவாகும். ஒப்புதலை எப்போதும் திரும்பப் பெறலாம்.')}</p>
+  </div></div></div>`;
+}
+function scMember(id){
+  const m = FAMILY.find(x=>x.id===id) || FAMILY[0];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L(m.name,m.nameTa)}</h1>
+    <div class="sub">${L(m.rel,m.relTa)} \u00b7 ${m.line}</div>
+  </div>
+  ${m.flag?`<div class="notice n-ok" style="margin-top:20px">${I.bulb}<span>${L(m.flag.en,m.flag.ta)}</span></div>`:''}
+  <div class="stats" style="margin-top:${m.flag?'0':'20px'}">
+    <div class="stat"><b>${m.docs}</b><span>${L('Documents','ஆவணங்கள்')}</span></div>
+    <div class="stat"><b style="color:var(--warn)">${m.apps}</b><span>${L('Open','நடைபெறுவது')}</span></div>
+    <div class="stat"><b style="color:var(--ok)">${m.flag?1:0}</b><span>${L('Eligible','தகுதி')}</span></div>
+  </div>
+  <div class="sect"><div class="setgroup">
+    <button class="setrow" onclick="go('vault')">
+      <span class="ico" style="background:#F3F5F9;color:var(--ink-2)">${I.wallet}</span>
+      <div class="grow"><h4>${L('Their documents','அவர்களின் ஆவணங்கள்')}</h4><p>${L('View, share or renew on their behalf','அவர்கள் சார்பாக பார்க்க, பங்கிட, புதுப்பிக்க')}</p></div>
+      <span class="arw">${I.chev}</span></button>
+    <button class="setrow" onclick="go('apps')">
+      <span class="ico" style="background:#F3F5F9;color:var(--ink-2)">${I.file}</span>
+      <div class="grow"><h4>${L('Their applications','அவர்களின் விண்ணப்பங்கள்')}</h4><p>${L('Same numbers, same history','அதே எண்கள், அதே வரலாறு')}</p></div>
+      <span class="arw">${I.chev}</span></button>
+    <button class="setrow" onclick="go('schemes')">
+      <span class="ico" style="background:#F3F5F9;color:var(--ink-2)">${I.heart}</span>
+      <div class="grow"><h4>${L('What they qualify for','அவர்களுக்கான தகுதி')}</h4><p>${L('Worked out daily from verified records','சரிபார்க்கப்பட்ட பதிவுகளிலிருந்து தினமும்')}</p></div>
+      <span class="arw">${I.chev}</span></button>
+  </div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn btn-ghost" onclick="toast('${L('Consent withdrawn. You can no longer act for them.','ஒப்புதல் திரும்பப் பெறப்பட்டது. இனி அவர்கள் சார்பாகச் செயல்பட முடியாது.')}')">${L('Withdraw my access','என் அணுகலை நீக்கு')}</button>
+  </div></div>`;
+}
+
+/* ============================================================
+   entitlements, participation
+   ============================================================ */
+function scSchemes(){
+  const T = {auto:['t-ok','No application needed','விண்ணப்பம் தேவையில்லை'], soon:['t-warn','Opens soon','விரைவில் திறக்கும்'],
+    active:['t-info','Already active','ஏற்கனவே செயலில்'], blocked:['t-bad','Blocked','தடைபட்டுள்ளது']};
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('What you qualify for','உங்களுக்கான தகுதி')}</h1>
+    <div class="sub">${L('Worked out from records the State already holds, refreshed every day','அரசிடம் உள்ள பதிவுகளிலிருந்து கணக்கிடப்பட்டு தினமும் புதுப்பிக்கப்படுகிறது')}</div>
+  </div>
+  <div class="notice n-ok" style="margin-top:20px">${I.bolt}<span>${L(
+    'This is the inversion the manifesto asks for: you no longer hunt for the scheme. It comes to you, with the reason you qualify written next to it.',
+    'இதுவே தேவையான தலைகீழ் மாற்றம்: இனி நீங்கள் திட்டத்தைத் தேட வேண்டியதில்லை. தகுதிக்கான காரணத்துடன் அது உங்களை வந்தடையும்.')}</span></div>
+  <div class="list">${SCHEMES.map(s=>{
+    const t = T[s.state];
+    return `<div class="card">
+      <div class="row" style="align-items:flex-start">
+        <div class="grow"><h4 style="margin:0;font-size:15px;font-weight:600">${L(s.en,s.ta)}</h4>
+          <div class="tiny" style="margin-top:3px">${L(s.who.en,s.who.ta)}</div></div>
+        <span class="tag ${t[0]}">${L(t[1],t[2])}</span>
+      </div>
+      <div class="row" style="margin-top:14px;gap:10px">
+        <span class="tag t-maroon" style="font-size:11px;padding:7px 12px">${s.amt}</span>
+        <span class="tiny">${L(s.open.en,s.open.ta)}</span>
+      </div>
+      <div class="unlocks" style="background:#EFF5FE">${I.bulb}<span><b>${L('Why you qualify','ஏன் தகுதி')}:</b> ${L(s.why.en,s.why.ta)}</span></div>
+      ${s.state==='blocked'?`<button class="btn" style="margin-top:13px" onclick="go('apply:income')">${L('Renew the income certificate','வருமானச் சான்றிதழைப் புதுப்பி')} ${I.arrowr}</button>`:''}
+      ${s.state==='auto'?`<div class="notice n-ok" style="margin:13px 0 0">${I.check}<span>${L(
+        'Verified against the State Family Database. The benefit will be offered to him, not applied for by him.',
+        'மாநில குடும்பத் தரவுத்தளத்தில் சரிபார்க்கப்பட்டது. அவர் விண்ணப்பிக்க வேண்டியதில்லை, பயன் வழங்கப்படும்.')}</span></div>`:''}
+    </div>`;}).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">${L('Delivered at the door','வீட்டு வாசலில் வழங்கல்')}</div>
+    <p style="margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)">${L(
+      'Where a benefit is handed over in person, the People Service Friend who calls carries the same reference you see here. Ask them for it.',
+      'நேரில் வழங்கப்படும்போது, வரும் மக்கள் சேவை நண்பர் இங்கே நீங்கள் பார்க்கும் அதே குறிப்பு எண்ணைக் கொண்டிருப்பார். அதைக் கேளுங்கள்.')}</p>
+  </div></div></div>`;
+}
+function scParticipate(){
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('Have your say','உங்கள் கருத்து')}</h1>
+    <div class="sub">${L('A citizen is not only an applicant','குடிமகன் விண்ணப்பதாரர் மட்டுமல்ல')}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <div class="eyebrow">${L('Rate what you used','பயன்படுத்தியதை மதிப்பிடுங்கள்')}</div>
+    <h4 style="margin:8px 0 2px;font-size:14.5px;font-weight:600">${L('Driving Licence renewal','ஓட்டுநர் உரிம புதுப்பித்தல்')}</h4>
+    <p class="tiny" style="margin:0">${L('Approved 12 July, in seven days','ஜூலை 12 அனுமதி, ஏழு நாட்களில்')}</p>
+    <div class="row" style="gap:8px;margin-top:14px">
+      ${[1,2,3,4,5].map(k=>`<button class="ico" style="width:40px;height:40px;background:#F5F7FA;color:#C8CFD9" onclick="rate(${k})" aria-label="${k}">${I.star}</button>`).join('')}
+      <span class="grow tiny" style="text-align:right">${L('Tap to rate','மதிப்பிட தட்டுங்கள்')}</span>
+    </div>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow">${L('Tell the Government something','அரசுக்கு ஒன்று சொல்லுங்கள்')}</div>
+    <textarea rows="3" placeholder="${L('An idea, or something that would make a service simpler','ஒரு யோசனை, அல்லது ஒரு சேவையை எளிதாக்கும் ஏதேனும்')}"
+      style="width:100%;border:0;background:none;resize:none;font-size:14px;line-height:1.6;padding:10px 0"></textarea>
+    <button class="btn btn-sm" style="width:100%" onclick="toast('${L('Sent. It sits in your history, with a reply expected.','அனுப்பப்பட்டது. உங்கள் வரலாற்றில் இருக்கும், பதில் எதிர்பார்க்கப்படுகிறது.')}')">${L('Send it','அனுப்பு')}</button>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('Open for comment','கருத்துக்குத் திறந்திருக்கிறது')}</div>
+    <h4 style="margin:0;font-size:14.5px;font-weight:600;line-height:1.4">${L('Free bus travel \u2014 extend it to inter-district routes?','இலவசப் பேருந்து \u2014 மாவட்டங்களுக்கு இடையேயும் நீட்டிக்கலாமா?')}</h4>
+    <p style="margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--ink-2)">${L('Consultation closes 30 September 2026 \u00b7 2.1 lakh responses so far','ஆலோசனை செப்டம்பர் 30, 2026 வரை \u00b7 இதுவரை 2.1 லட்சம் கருத்துகள்')}</p>
+    <div style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;font-size:12px;font-weight:600"><span>${L('In favour','ஆதரவு')}</span><span>68%</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:68%;background:linear-gradient(90deg,var(--ok),#37B57C)"></i></div>
+      <div class="row" style="justify-content:space-between;font-size:12px;font-weight:600;margin-top:12px"><span>${L('Against','எதிர்ப்பு')}</span><span>21%</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:21%;background:linear-gradient(90deg,#D9505F,#B92E3D)"></i></div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:16px">
+      <button class="btn btn-sm" style="flex:1" onclick="toast('${L('Your support is recorded.','உங்கள் ஆதரவு பதிவாகியது.')}')">${I.thumbup} ${L('Support','ஆதரி')}</button>
+      <button class="btn btn-sm btn-ghost" style="flex:1" onclick="toast('${L('Your objection is recorded.','உங்கள் எதிர்ப்பு பதிவாகியது.')}')">${L('Oppose','எதிர்')}</button>
+    </div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:12px">${L('The public dashboard','பொது டாஷ்போர்டு')}</div>
+    ${[[L('Certificates issued this month','இந்த மாதம் வழங்கப்பட்ட சான்றிதழ்கள்'),'11.4 lakh'],
+       [L('Average turnaround in Chennai','சென்னையில் சராசரி கால அளவு'),'4.2 '+L('days','நாட்கள்')],
+       [L('Applications returned for an error','தவறுக்காகத் திரும்பியவை'),'3.1%'],
+       [L('Grievances closed within the service level','கால வரம்பிற்குள் முடிந்த புகார்கள்'),'87%']]
+      .map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}
+    <p class="tiny" style="margin:12px 0 0">${L('Published without a login, so anyone can check it.','உள்நுழைவு இல்லாமல் வெளியிடப்படுகிறது, யாரும் சரிபார்க்கலாம்.')}</p>
+  </div></div></div>`;
+}
+function rate(n){ toast(L(n+' out of 5 recorded. Thank you.', n+'/5 பதிவாகியது. நன்றி.')); }
+
+/* ============================================================
+   grievance
+   ============================================================ */
+function scGrievance(){
+  const g = S.grievance;
+  if (g.step===1) return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('What is it about?','இது எதைப் பற்றியது?')}</h1>
+    <div class="sub">${L('Pick the thing, not the department. Finding the department is our work.','பொருளைத் தேர்வு செய்யுங்கள், துறையை அல்ல. துறையைக் கண்டறிவது எங்கள் வேலை.')}</div>
+  </div>
+  <div class="list" style="margin-top:20px">${GR_TARGETS.map(t=>`<button class="srow" onclick="grPick('${t.id}')">
+    <span class="ico" style="background:#F3F5F9;color:var(--ink-2)">${I[t.ic]}</span>
+    <span class="grow"><h4>${L(t.en,t.ta)}</h4><span class="tam">${L(t.ta,t.en)}</span></span>
+    <span class="arw">${I.chev}</span></button>`).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="row"><span class="ico" style="background:var(--info-bg);color:var(--info)">${I.phone}</span>
+      <div class="grow"><h4 style="margin:0;font-size:13.5px;font-weight:600">${L('Would you rather speak to someone?','யாரிடமாவது பேச விரும்புகிறீர்களா?')}</h4>
+        <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3)">1800-425-6000 \u00b7 ${L('the agent can see your whole record','முகவர் உங்கள் முழுப் பதிவையும் பார்க்க முடியும்')}</p></div></div>
+  </div></div></div>`;
+
+  if (g.step===2) return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="grBack()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('Describe it','விவரியுங்கள்')}</h1>
+    <div class="sub">${L('Tamil or English. Speaking is fine. A photograph helps.','தமிழ் அல்லது ஆங்கிலம். பேசினாலும் சரி. புகைப்படம் உதவும்.')}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <textarea rows="4" placeholder="${L('For example: the road on 4th Street has been dug up since the water line work and never relaid','எடுத்துக்காட்டு: குடிநீர் பணிக்குப் பிறகு 4வது தெரு சாலை தோண்டியபடியே உள்ளது, மீண்டும் அமைக்கப்படவில்லை')}"
+      style="width:100%;border:0;background:none;resize:none;font-size:14.5px;line-height:1.6;padding:4px 0"></textarea>
+    <div class="row" style="border-top:1px solid var(--line);padding-top:12px;margin-top:6px;gap:10px">
+      <button class="ico" style="background:#F5F7FA;color:var(--maroon)" onclick="toast('${L('Listening in Tamil\u2026','தமிழில் கேட்கிறேன்\u2026')}')" aria-label="${L('Speak','பேசுங்கள்')}">${I.mic}</button>
+      <button class="ico" style="background:#F5F7FA;color:var(--maroon)" onclick="toast('${L('Photograph attached, with the location.','புகைப்படம் இடத்துடன் இணைக்கப்பட்டது.')}')" aria-label="${L('Photograph','புகைப்படம்')}">${I.camera}</button>
+      <span class="grow tiny">${L('Location taken: Saidapet, Ward 129','இடம்: சைதாப்பேட்டை, வார்டு 129')}</span>
+    </div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="grRoute()">${L('Send it','அனுப்பு')} ${I.arrowr}</button>
+    <p class="tiny" style="text-align:center;margin-top:10px">${L('We will find the right department and tell you which one it went to.','சரியான துறையைக் கண்டறிந்து, எங்கு சென்றது என்று உங்களுக்குச் சொல்வோம்.')}</p>
+  </div></div>`;
+
+  const r = GR_ROUTES[g.target] || GR_ROUTES.infra;
+  return `
+  <div class="hdr-dark">
+    <div class="eyebrow">${L('Registered','பதிவாகியது')}</div>
+    <h1 style="margin-top:10px">${L('It is with the right department','சரியான துறையிடம் உள்ளது')}</h1>
+    <div class="sub">GRV-2026-90${g.num||''}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:12px">${L('Routed for you','உங்களுக்காக அனுப்பப்பட்டது')}</div>
+    <div class="row" style="align-items:flex-start">
+      <span class="ico" style="background:var(--ok-bg);color:var(--ok)">${I.check}</span>
+      <div class="grow"><h4 style="margin:0;font-size:14px;font-weight:600;line-height:1.4">${L(r.dept.en,r.dept.ta)}</h4>
+        <p style="margin:4px 0 0;font-size:11.5px;color:var(--ink-3)">${L('Classified with '+r.conf+'% confidence \u00b7 you were never asked to choose','வகைப்படுத்தல் நம்பகத்தன்மை '+r.conf+'% \u00b7 நீங்கள் தேர்வு செய்ய வேண்டியிருக்கவில்லை')}</p></div></div>
+    <div class="kv" style="margin-top:14px"><span>${L('Reply due within','பதில் காலவரம்பு')}</span><b>${L(r.sla.en,r.sla.ta)}</b></div>
+    <div class="kv"><span>${L('If it is late','தாமதமானால்')}</span><b>${L('Zonal Officer, then the Collector','மண்டல அதிகாரி, பின் ஆட்சியர்')}</b></div>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('How it will be chased','எவ்வாறு தொடர்ந்து கேட்கப்படும்')}</div>
+    <div class="timeline">
+      <div class="tl done"><h4>${L('Registered and routed','பதிவு செய்யப்பட்டு அனுப்பப்பட்டது')}</h4><p>${L('Just now \u00b7 acknowledgement sent to you','இப்போது \u00b7 ஒப்புகை உங்களுக்கு அனுப்பப்பட்டது')}</p></div>
+      <div class="tl now"><h4>${L('With the officer','அதிகாரியிடம்')}</h4><p>${L('Reminders go out as the deadline approaches','காலவரம்பு நெருங்கும்போது நினைவூட்டல்கள் செல்லும்')}</p></div>
+      <div class="tl"><h4>${L('Escalation, if it is late','தாமதமானால் மேல்முறையீடு')}</h4><p>${L('Officer, then Departmental Head, then Collector, then Chief Secretary','அதிகாரி, துறைத் தலைவர், மாவட்ட ஆட்சியர், தலைமைச் செயலர்')}</p></div>
+      <div class="tl"><h4>${L('Closed only when you say so','நீங்கள் சொன்னால் மட்டுமே மூடப்படும்')}</h4><p>${L('A closure without your rating reopens itself','உங்கள் மதிப்பீடு இல்லாமல் மூடினால் தானாகவே மீண்டும் திறக்கும்')}</p></div>
+    </div>
+  </div></div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="go('grlist')">${L('See all my grievances','என் புகார்கள் அனைத்தையும் பார்')} ${I.arrowr}</button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="go('home')">${L('Back to home','முகப்புக்குச் செல்')}</button>
+  </div></div>`;
+}
+function grPick(t){ S.grievance.target=t; S.grievance.step=2; render(); scrollTop(); }
+function grBack(){ S.grievance.step=1; render(); scrollTop(); }
+function grRoute(){ S.grievance.num = String(Math.floor(Math.random()*900)+100); S.grievance.step=3; render(); scrollTop(); }
+
+function scGrList(){
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('My grievances','என் புகார்கள்')}</h1>
+    <div class="sub">${L('One pipeline, whichever way you raised them','எப்படி அளித்தாலும் ஒரே வழித்தடம்')}</div>
+  </div>
+  <div class="list" style="margin-top:20px">${GRIEVANCES.map(g=>{
+    const st = STAT[g.status];
+    return `<button class="appcard" onclick="go('gr:${g.id}')">
+      <div class="row"><div class="grow"><h4>${L(g.en,g.ta)}</h4>
+        <div class="meta">${g.id} \u00b7 ${g.raised}</div></div>
+        <span class="tag ${st.cls}"><i class="dot"></i>${g.status==='approved'?L('Resolved','தீர்க்கப்பட்டது'):L(st.en,st.ta)}</span></div>
+      <div class="hold">${I.build}<span>${L(g.dept.en,g.dept.ta)}</span></div>
+      <div class="tiny" style="margin-top:8px">${L('Escalation level','மேல்முறையீட்டு நிலை')} ${g.level} ${L('of','/')} 4 \u00b7 ${L('raised by','அளித்த வழி')} ${L(g.ch.en,g.ch.ta)}</div>
+    </button>`;}).join('')}</div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn" onclick="go('grievance')">${I.mega} ${L('Raise a new one','புதிய புகார் அளி')}</button>
+  </div></div>`;
+}
+function scGr(id){
+  const g = GRIEVANCES.find(x=>x.id===id) || GRIEVANCES[0];
+  const levels = [['Officer','அதிகாரி'],['Departmental Head','துறைத் தலைவர்'],['District Collector','மாவட்ட ஆட்சியர்'],['Chief Secretary','தலைமைச் செயலர்']];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px;font-size:21px">${L(g.en,g.ta)}</h1>
+    <div class="sub">${g.id} \u00b7 ${L('raised by','அளித்த வழி')} ${L(g.ch.en,g.ch.ta)}</div>
+  </div>
+  <div class="sect" style="margin-top:10px"><div class="pad"><div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div class="grow"><div class="eyebrow">${L('With','யாரிடம்')}</div>
+        <h3 style="margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.4">${L(g.dept.en,g.dept.ta)}</h3></div>
+      <span class="tag ${STAT[g.status].cls}"><i class="dot"></i>${g.status==='approved'?L('Resolved','தீர்க்கப்பட்டது'):L(STAT[g.status].en,STAT[g.status].ta)}</span></div>
+  </div></div></div>
+  <div class="sect"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:14px">${L('Escalation','மேல்முறையீடு')} ${g.level}/4</div>
+    <div class="timeline">${levels.map(([en,ta],i)=>`<div class="tl ${i+1<g.level?'done':i+1===g.level?'now':''}">
+      <h4>${L(en,ta)}</h4>
+      <p>${i+1<g.level?L('Passed over \u2014 no reply in time','தவறிவிட்டது \u2014 காலத்தில் பதில் இல்லை')
+        :i+1===g.level?L('Holding it now','தற்போது இவரிடம்')
+        :L('Next, if the deadline lapses','காலவரம்பு தவறினால் அடுத்து')}</p></div>`).join('')}</div>
+    <p class="tiny" style="margin:6px 0 0">${L('Every escalation is stamped into a trail you can read and nobody can quietly edit.','ஒவ்வொரு மேல்முறையீடும் நீங்கள் படிக்கக்கூடிய, யாரும் மறைமுகமாக மாற்ற முடியாத பதிவில் சேர்க்கப்படுகிறது.')}</p>
+  </div></div></div>
+  ${g.status==='approved'?`
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card" style="border:1.5px solid #CFE7DA;background:#F5FCF8">
+    <div class="eyebrow" style="color:var(--ok)">${L('Resolved','தீர்க்கப்பட்டது')}</div>
+    <p style="margin:9px 0 0;font-size:13px;line-height:1.7;color:#20573D">${L(
+      'The operator was penalised and the excess was refunded to you. This closed only after you rated the outcome.',
+      'இயக்குபவருக்கு அபராதம் விதிக்கப்பட்டு, மேல் வாங்கிய தொகை உங்களுக்குத் திரும்ப வழங்கப்பட்டது. நீங்கள் மதிப்பிட்ட பிறகே இது மூடப்பட்டது.')}</p>
+  </div></div></div>`:`
+  <div class="sect" style="margin-bottom:24px"><div class="pad">
+    <button class="btn btn-ghost" onclick="toast('${L('Escalated to the next level.','அடுத்த நிலைக்கு உயர்த்தப்பட்டது.')}')">${L('This is taking too long','இது மிகவும் தாமதமாகிறது')}</button>
+  </div></div>`}`;
+}
+
+/* ============================================================
+   notifications, other channels, profile
+   ============================================================ */
+function scNotify(){
+  const items = [
+    ['bad','alert','Your Income Certificate needs one correction','வருமானச் சான்றிதழில் ஒரு திருத்தம் தேவை','2 hours ago',"go('fix:TN-2025-IC-1124')"],
+    ['warn','clock','Community Certificate expires in 47 days','சாதிச் சான்றிதழ் 47 நாட்களில் காலாவதி','Yesterday',"go('apply:community')"],
+    ['ok','check','Driving Licence issued and in your vault','ஓட்டுநர் உரிமம் வழங்கப்பட்டு சேமிப்பில் உள்ளது','12 Jul',"go('vault')"],
+    ['info','bulb','Your father qualifies for the old-age pension','தந்தைக்கு முதியோர் ஓய்வூதியத் தகுதி','21 Aug',"go('schemes')"],
+    ['warn','mega','Your road complaint escalates tomorrow','உங்கள் சாலைப் புகார் நாளை உயர்த்தப்படும்','23 Aug',"go('gr:GRV-2026-88214')"]
+  ];
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('Notifications','அறிவிப்புகள்')}</h1>
+    <div class="sub">${L('Only what needs you, or what changed','உங்கள் நடவடிக்கை தேவையானவை, அல்லது மாறியவை மட்டும்')}</div>
+  </div>
+  <div class="list" style="margin-top:20px">${items.map(([c,ic,en,ta,when,act])=>{
+    const [bg,fg] = TONE[c];
+    return `<button class="appcard" onclick="${act}"><div class="row">
+      <span class="ico" style="background:${bg};color:${fg}">${I[ic]}</span>
+      <div class="grow"><h4 style="font-size:13.5px;line-height:1.4">${L(en,ta)}</h4><div class="meta">${when}</div></div>
+      <span style="width:16px;height:16px;stroke:var(--ink-3);stroke-width:2">${I.chev}</span></div></button>`;}).join('')}</div>`;
+}
+function scContact(){
+  return `
+  <div class="hdr-dark">
+    <button class="backlink" onclick="back()">${I.arrowl} ${L('Back','பின்செல்')}</button>
+    <h1 style="margin-top:14px">${L('Help, the way you prefer','உங்கள் விருப்பப்படி உதவி')}</h1>
+    <div class="sub">${L('The digital path is the easiest path, never the only one','மின்னணு வழி எளிதான வழி, ஒரே வழி அல்ல')}</div>
+  </div>
+  <div class="sect" style="margin-top:20px"><div class="setgroup">
+    <button class="setrow" onclick="toast('${L('Calling 1800-425-6000','1800-425-6000 அழைக்கிறது')}')">
+      <span class="ico" style="background:var(--ok-bg);color:var(--ok)">${I.phone}</span>
+      <div class="grow"><h4>${L('Call 1800-425-6000','1800-425-6000 அழைக்க')}</h4>
+        <p>${L('Free, Tamil and English, and the agent sees your record','இலவசம், தமிழ் & ஆங்கிலம், முகவர் உங்கள் பதிவைப் பார்ப்பார்')}</p></div><span class="arw">${I.chev}</span></button>
+    <button class="setrow" onclick="toast('${L('Apply by voice \u2014 no smartphone needed.','குரல் வழியாக விண்ணப்பிக்கலாம் \u2014 ஸ்மார்ட்போன் தேவையில்லை.')}')">
+      <span class="ico" style="background:var(--info-bg);color:var(--info)">${I.mic}</span>
+      <div class="grow"><h4>${L('Apply over the telephone','தொலைபேசி வழியாக விண்ணப்பிக்க')}</h4>
+        <p>${L('Status, fees, documents and grievances, all by voice','நிலை, கட்டணம், ஆவணம், புகார் \u2014 அனைத்தும் குரலில்')}</p></div><span class="arw">${I.chev}</span></button>
+    <button class="setrow" onclick="toast('${L('Nearest counter: Saidapet, 400 m. Open until 8 pm.','அருகில்: சைதாப்பேட்டை, 400 மீ. இரவு 8 மணி வரை.')}')">
+      <span class="ico" style="background:var(--warn-bg);color:var(--warn)">${I.pin}</span>
+      <div class="grow"><h4>${L('Find an e-Sevai centre','இ-சேவை மையம் தேட')}</h4>
+        <p>${L('25,277 counters, where an operator applies for you','25,277 மையங்கள், இயக்குபவர் உங்களுக்காக விண்ணப்பிப்பார்')}</p></div><span class="arw">${I.chev}</span></button>
+    <button class="setrow" onclick="toast('${L('Continue on WhatsApp \u2014 same application number.','WhatsApp-இல் தொடரலாம் \u2014 அதே விண்ணப்ப எண்.')}')">
+      <span class="ico" style="background:#E7F6EE;color:#1E9E63">${I.chat}</span>
+      <div class="grow"><h4>${L('Continue on WhatsApp','WhatsApp-இல் தொடர')}</h4>
+        <p>${L('Same catalogue, same record, same number','அதே பட்டியல், அதே பதிவு, அதே எண்')}</p></div><span class="arw">${I.chev}</span></button>
+  </div></div>
+  <div class="sect" style="margin-bottom:24px"><div class="pad"><div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">${L('One queue, not three','ஒரே வரிசை, மூன்று அல்ல')}</div>
+    <p style="margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)">${L(
+      'Scholarships, grievances and certificates used to be three different numbers that could not see each other. It is one number now, and the agent opens the same record you are looking at.',
+      'உதவித்தொகை, புகார், சான்றிதழ் \u2014 முன்பு ஒன்றையொன்று அறியாத மூன்று வெவ்வேறு எண்கள். இப்போது ஒரே எண், நீங்கள் பார்க்கும் அதே பதிவையே முகவரும் திறப்பார்.')}</p>
+  </div></div></div>`;
+}
+function scProfile(){
+  const open = APPS.filter(a=>['submitted','review','returned','pending'].includes(a.status)).length;
+  return `
+  <div class="hdr-dark">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div class="grow"><div class="eyebrow">${L('Verified citizen','சரிபார்க்கப்பட்ட குடிமகன்')}</div>
+        <h1 style="margin-top:8px;font-size:21px;word-break:break-word">${L(ME.name,ME.nameTa)}</h1>
+        <div class="can">${I.shield} ${ME.can}</div></div>
+      <span class="ico" style="width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:17px;flex:0 0 auto">AT</span>
+    </div>
+  </div>
+  <div class="stats" style="margin-top:16px">
+    <div class="stat"><b>${APPS.length}</b><span>${L('Filed','தாக்கல்')}</span></div>
+    <div class="stat"><b style="color:var(--warn)">${open}</b><span>${L('Open','நடைபெறுவது')}</span></div>
+    <div class="stat"><b style="color:var(--ok)">7</b><span>${L('Documents','ஆவணங்கள்')}</span></div>
+  </div>
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Language','மொழி')}</h2></div>
+    <div class="pad"><div class="card">
+      <h4 style="margin:0;font-size:13.5px;font-weight:600">${L('Tamil and English are both first-class','தமிழும் ஆங்கிலமும் சமமானவை')}</h4>
+      <p style="margin:3px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.6">${L(
+        'Labels, errors, certificates and the voice line are authored in both. Nothing here is machine-translated.',
+        'பெயர்கள், பிழைச் செய்திகள், சான்றிதழ்கள், குரல் வழி \u2014 இரண்டிலும் எழுதப்பட்டவை. இங்கே எதுவும் இயந்திர மொழிபெயர்ப்பு அல்ல.')}</p>
+      <div class="pill-toggle" style="margin-top:14px;display:flex">
+        <button style="flex:1" class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button>
+        <button style="flex:1" class="${S.lang==='ta'?'on':''}" onclick="setLang('ta')">தமிழ்</button>
+      </div>
+    </div></div>
+  </div>
+  <div class="sect">
+    <div class="sect-h"><h2>${L('My record','என் பதிவு')}</h2></div>
+    <div class="setgroup">
+      <button class="setrow" onclick="go('family')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.users}</span>
+        <div class="grow"><h4>${L('My household','என் குடும்பம்')}</h4><p>${FAMILY.length} ${L('members, act for them with consent','உறுப்பினர்கள், ஒப்புதலுடன் அவர்கள் சார்பாகச் செயல்பட')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="go('activity')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.bolt}</span>
+        <div class="grow"><h4>${L('What the agent did','முகவர் செய்தவை')}</h4><p>${ACTS.length} ${L('actions, all logged','செயல்கள், அனைத்தும் பதிவில்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="go('grlist')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.mega}</span>
+        <div class="grow"><h4>${L('My grievances','என் புகார்கள்')}</h4><p>${GRIEVANCES.length} ${L('raised, one pipeline','அளிக்கப்பட்டவை, ஒரே வழித்தடம்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="go('participate')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.thumbup}</span>
+        <div class="grow"><h4>${L('My say on services','சேவைகள் மீதான என் கருத்து')}</h4><p>${L('Ratings, ideas and consultations','மதிப்பீடு, யோசனை, ஆலோசனை')}</p></div><span class="arw">${I.chev}</span></button>
+    </div>
+  </div>
+  <div class="sect">
+    <div class="sect-h"><h2>${L('Account','கணக்கு')}</h2></div>
+    <div class="setgroup">
+      <button class="setrow" onclick="toast('${L('Your details, and where each one came from.','உங்கள் விவரங்கள், ஒவ்வொன்றும் எங்கிருந்து வந்தது.')}')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.user}</span>
+        <div class="grow"><h4>${L('My details','என் விவரங்கள்')}</h4><p>${L('Name, address, household \u2014 and the source of each','பெயர், முகவரி, குடும்பம் \u2014 ஒவ்வொன்றின் மூலமும்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="toast('${L('Consent log: four granted, one withdrawn.','ஒப்புதல் பதிவு: நான்கு வழங்கப்பட்டது, ஒன்று திரும்பப் பெறப்பட்டது.')}')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.shield}</span>
+        <div class="grow"><h4>${L('Who may see my data','என் தரவை யார் பார்க்கலாம்')}</h4><p>${L('Every consent, with a date and a way to withdraw it','ஒவ்வொரு ஒப்புதலும், தேதியுடன், திரும்பப் பெறும் வழியுடன்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="toast('${L('Face, fingerprint or OTP. Templates never leave your device.','முகம், கைரேகை அல்லது OTP. உங்கள் சாதனத்தை விட்டு வெளியேறாது.')}')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.lock}</span>
+        <div class="grow"><h4>${L('Sign-in and security','உள்நுழைவு & பாதுகாப்பு')}</h4><p>${L('Biometric or OTP, and an app lock','உயிரியல் அல்லது OTP, செயலிப் பூட்டு')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="toast('${L('Larger text, high contrast and screen-reader labels are on.','பெரிய எழுத்து, அதிக மாறுபாடு, திரைவாசிப்புப் பெயர்கள் இயக்கத்தில்.')}')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.eye}</span>
+        <div class="grow"><h4>${L('Accessibility','அணுகல்தன்மை')}</h4><p>${L('Text size, contrast, and voice-first navigation','எழுத்து அளவு, மாறுபாடு, குரல் முதன்மை வழிசெலுத்தல்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="go('contact')">
+        <span class="ico" style="background:#EFF3F9;color:#3C4B63">${I.phone}</span>
+        <div class="grow"><h4>${L('Help and other channels','உதவி & பிற வழிகள்')}</h4><p>${L('Telephone, WhatsApp, e-Sevai counter','தொலைபேசி, WhatsApp, இ-சேவை மையம்')}</p></div><span class="arw">${I.chev}</span></button>
+      <button class="setrow" onclick="signOut()">
+        <span class="ico" style="background:var(--bad-bg);color:var(--bad)">${I.arrowl}</span>
+        <div class="grow"><h4>${L('Sign out','வெளியேறு')}</h4><p>${L('Return to the login screen','உள்நுழைவுத் திரைக்குத் திரும்பு')}</p></div><span class="arw">${I.chev}</span></button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   render
+   ============================================================ */
+function render(){
+  const parts = S.screen.split(':');
+  const base = parts[0], arg = parts.slice(1).join(':');
+  const map = {
+    login:scLogin, otp:scOtp,
+    home:scHome, services:scServices, cat:()=>scCat(arg), apply:()=>scApply(arg), done:()=>scDone(arg),
+    apps:scApps, app:()=>scApp(arg), fix:()=>scFix(arg), window:()=>scWindow(arg),
+    agent:scAgent, plan:()=>scPlan(arg), activity:scActivity,
+    vault:scVault, family:scFamily, member:()=>scMember(arg),
+    schemes:scSchemes, participate:scParticipate, notify:scNotify, contact:scContact,
+    grievance:scGrievance, grlist:scGrList, gr:()=>scGr(arg), profile:scProfile
+  };
+  const gated = base==='login' || base==='otp';
+  document.getElementById('vp').innerHTML = '<div class="screen on">' + (map[base]||scLogin)() + '</div>';
+  document.getElementById('tabbar').style.display = gated ? 'none' : '';
+  document.getElementById('vp').style.paddingBottom = gated ? '0' : '';
+  if (!gated){
+    document.getElementById('tabbar').innerHTML = TABS.map(t => t.id==='FAB'
+      ? `<div class="fabslot"><button class="fab" onclick="go('services')" aria-label="${L('All services','அனைத்து சேவைகள்')}">${I.grid}</button></div>`
+      : `<button class="tab ${S.tab===t.id?'on':''}" onclick="go('${t.id}')">${I[t.ic]}<span>${t.en}</span><span class="ta">${t.ta}</span></button>`).join('');
+  }
+  document.documentElement.lang = S.lang === 'ta' ? 'ta' : 'en';
+}
+render();
+
+</script>
+</body>
+</html>
